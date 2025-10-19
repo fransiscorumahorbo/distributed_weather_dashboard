@@ -77,6 +77,12 @@ Somit dient das Projekt als praxisnahes Beispiel für verteilte Softwarearchitek
 
 ## 3. Kontextabgrenzung
 
+Das folgende PlantUML-Diagramm zeigt den fachlichen und technischen Kontext des Systems
+*Distributed Weather Dashboard*.
+
+
+![Kontextabgrenzung](diagrams/context.png)
+
 ---
 
 ## 4. Lösungsstrategie
