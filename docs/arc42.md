@@ -129,7 +129,7 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 | **NFA-04** | **Fehlertoleranz (Resilienz)**          | Bei Ausfall der externen Wetter-API: maximal 3 Wiederholversuche mit exponentiellem Backoff; Circuit Breaker öffnet nach 5 Fehlern für 60 Sekunden. |
 | **NFA-05** | **Skalierbarkeit (Horizontal Scaling)** | Verdopplung der Analyzer-Instanzen (1 -> 2 -> 4) reduziert die durchschnittliche Verarbeitungszeit um mindestens 20 %.                              |
 | **NFA-06** | **Cache-Effizienz**                     | Der Fetcher-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                         |
-| **NFA-07** | **Beobachtbarkeit (Observability)**     | Jede Anfrage besitzt eine eindeutige `request_id`; Metriken und Tracing sind aktiviert und für alle Services verfügbar.                             |
+| **NFA-07** | **Beobachtbarkeit (Observability)**     | Jede Anfrage besitzt eine eindeutige `request_id`                                                                                                   |
 
 ---
 
