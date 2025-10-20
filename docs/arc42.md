@@ -139,8 +139,8 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 |----------------------------------|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|-----------------|
 | **Leistung / Performance**       | NFA-01 (Antwortzeit), NFA-02 (Durchsatz), NFA-06 (Cache-Effizienz) | System reagiert zu langsam oder überlastet; Nutzer verlieren Vertrauen oder brechen Nutzung ab. | Hoch            |
 | **Zuverlässigkeit / Stabilität** | NFA-03 (Verfügbarkeit), NFA-04 (Fehlertoleranz)                    | System ist häufig nicht erreichbar oder bricht bei externen Fehlern zusammen.                   | Sehr hoch       |
-| **Skalierbarkeit / Effizienz**   | NFA-05 (Horizontal Scaling)                                        | Steigende Last kann nicht bewältigt werden; Ressourcen werden ineffizient genutzt.              | Hoch            |
-| **Wartbarkeit / Monitoring**     | NFA-08 (Beobachtbarkeit)                                           | Fehler lassen sich schwer nachverfolgen; längere Ausfallzeiten und höhere Wartungskosten.       | Mittel bis hoch |
+| **Skalierbarkeit / Effizienz**   | NFA-05 (Skalierbarkeit)                                            | Steigende Last kann nicht bewältigt werden; Ressourcen werden ineffizient genutzt.              | Hoch            |
+| **Wartbarkeit / Monitoring**     | NFA-07 (Beobachtbarkeit)                                           | Fehler lassen sich schwer nachverfolgen; längere Ausfallzeiten und höhere Wartungskosten.       | Mittel bis hoch |
 ---
 
 ## 11. Risiken und technische Schulden
