@@ -5,14 +5,27 @@
 
 ## 1. Einführung und Ziele
 
-### 1.1 Aufgabenstellung
+### 1.1 Problemdefinition und Zielsetzung
 
 Das Projekt **Distributed Weather Dashboard** dient der Entwicklung eines verteilten Systems zur Sammlung, Analyse und Aggregation von Wetterdaten.  
 Ziel ist es, anhand eines realistischen Anwendungsfalls die Prinzipien verteilter Systeme praktisch umzusetzen - insbesondere **Kommunikation über RPC**, **Lastverteilung** (Load Sharing), **Orchestrierung mehrerer Services** und **Integration einer externen REST-API**.
 
-Das System ruft Wetterdaten von einer externen Datenquelle ab, verarbeitet diese in mehreren unabhängigen Analyseknoten und stellt aggregierte Ergebnisse über eine leichtgewichtige Weboberfläche zur Verfügung.
+Ziel des Projekts ist es, ein **verteiltes, modular aufgebautes System** zu entwickeln, das:
 
-Somit dient das Projekt als praxisnahes Beispiel für verteilte Softwarearchitekturen mit klarer Trennung von Aufgaben, modularer Kommunikation und Fokus auf Skalierbarkeit und Transparenz.
+1. Wetterdaten von einer öffentlichen REST-API (z. B. OpenWeatherMap) abruft,  
+2. diese Daten in unabhängigen Analysekomponenten verarbeitet,  
+3. die Ergebnisse in einem zentralen Aggregator zusammenführt und  
+4. eine leichtgewichtige Webschnittstelle zur Abfrage der Resultate bereitstellt.
+
+Das zentrale Problem besteht darin, **diese Datenverarbeitung transparent, skalierbar und fehlertolerant über mehrere Dienste zu verteilen**.  
+Dabei sollen zentrale Prinzipien verteilter Systeme praktisch erprobt werden, insbesondere:
+
+- **Shared Resources** – gemeinsamer Zugriff mehrerer Services auf Ressourcen (z. B. API, Cache, Datenbank)  
+- **Openness** – Nutzung offener Schnittstellen und Standards (z. B. REST, gRPC)  
+- **Transparency** – Verteilungstransparenz: Nutzer und Anwendungen sollen nicht wahrnehmen, dass sie mit einem verteilten System interagieren  
+- **Scaling** – horizontale Skalierbarkeit durch parallele Ausführung und dynamische Erweiterbarkeit von Services
+
+Das Projekt dient somit nicht nur der Entwicklung einer funktionalen Anwendung, sondern vor allem dem **praktischen Verständnis der grundlegenden Konzepte verteilter Systeme**.
 
 ---
 
@@ -30,13 +43,40 @@ Somit dient das Projekt als praxisnahes Beispiel für verteilte Softwarearchitek
 
 ### 1.3 Stakeholder
 
-| Rolle                          | Ziel / Interesse                                                              |
-|--------------------------------|-------------------------------------------------------------------------------|
-| **Projektteam**                | Umsetzung eines funktionierenden verteilten Systems                           |
-| **Betreuer**                   | Nachvollziehbare technische Umsetzung nach den Grundsätzen verteilter Systeme |
-| **Nutzer / Tester**            | Zugriff auf Wetteranalysen über eine einfache Schnittstelle                   |
-| **Entwicklungsumgebung (ICC)** | Bereitstellung verteilter Laufzeitumgebung zur Demonstration von Skalierung   |
-| **Externe API Provider**       | Einhaltung API-Nutzungsbedingungen                                            |
+| **Stakeholder**                                 | **Ziele / Interessen**                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                                                                            |
+|-------------------------------------------------|--------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Projektteam (Entwickler)**                    | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren<br>- Nachvollziehbare Entwicklungs- und Testprozesse |
+| **Betreuer / Dozent**                           | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme               | - Klare Dokumentation nach ARC42-Standard<br>- Sichtbare Anwendung der Themen *Shared Resources*, *Openness*, *Transparency*, *Scaling*<br>- Präsentierbare, funktionsfähige Demonstration             |
+| **Nutzer / Tester**                             | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten          | - Schnelle und zuverlässige API-Antwortzeiten<br>- Einheitliche Schnittstelle unabhängig von der internen Verteilung (Verteilungstransparenz)<br>- Fehlertolerantes Verhalten bei API-Ausfällen        |
+| **Externe API-Provider (z. B. OpenWeatherMap)** | Bereitstellung von Wetterdaten über standardisierte REST-Schnittstellen                    | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate<br>- Caching zur Reduktion unnötiger Anfragen                                           |
+| **Infrastruktur / HAW ICC**                     | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert<br>- Skalierbares Setup, das auf mehreren Knoten lauffähig ist                               |
+
+---
+
+### 1.4 User Stories
+
+| **ID**    | **User Story**                                                                                                                                                      | **Akzeptanzkriterien**                                                                                                             |
+|-----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| **US-01** | Als Nutzer möchte ich die aktuellen aggregierten Wetterdaten einer Stadt abrufen können, um Durchschnittstemperaturen zu sehen.                                     | Anfrage über die Weboberfläche liefert konsistente aggregierte Werte, die aus mehreren Analyzer-Instanzen berechnet werden.        |
+| **US-02** | Als Nutzer möchte ich, dass das System zuverlässig funktioniert, auch wenn einzelne Analyse- oder Fetcher-Dienste ausfallen, damit ich trotzdem Ergebnisse erhalte. | Das System zeigt weiterhin Ergebnisse an (ggf. ältere Cache-Werte), auch bei Ausfällen einzelner Dienste.                          |
+| **US-03** | Als Nutzer möchte ich das Dashboard über eine einfache Weboberfläche bedienen, um ohne technische Kenntnisse auf die Daten zugreifen zu können.                     | Webfrontend ist übersichtlich, reagiert schnell und benötigt keine Konfiguration.                                                  |
+
+---
+
+### 1.5 Funktionale Anforderungen
+
+| **ID**    | **Beschreibung**                                                                                                                              | **Priorität** | **Abgeleitet aus** |
+|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------|---------------|--------------------|
+| **FA-01** | Das System ruft aktuelle Wetterdaten einer Stadt über eine externe REST-API (z. B. OpenWeatherMap) ab.                                        | Hoch          | US-01              |
+| **FA-02** | Der Fetcher-Service speichert abgerufene Wetterdaten temporär in einem Cache (TTL = 60 s), um API-Aufrufe zu reduzieren.                      | Mittel        | US-01              |
+| **FA-03** | Analyzer-Services verarbeiten eingehende Wetterdaten und berechnen statistische Kennzahlen (z. B. Durchschnitts-, Minimum- und Maximumwerte). | Hoch          | US-02              |
+| **FA-04** | Mehrere Analyzer-Instanzen können parallel betrieben werden, um die Analyse horizontal zu skalieren.                                          | Hoch          | US-02              |
+| **FA-05** | Der Aggregator-Service empfängt Ergebnisse der Analyzer-Services und fasst sie zu einem konsistenten Gesamtergebnis zusammen.                 | Hoch          | US-02              |
+| **FA-06** | Das System stellt eine REST-Schnittstelle bereit, über die aggregierte Wetterdaten abgefragt werden können.                                   | Hoch          | US-01              |
+| **FA-07** | Das System stellt eine Weboberfläche zur Visualisierung der Wetterdaten bereit.                                                               | Mittel        | US-04              |
+| **FA-08** | Bei Ausfall eines Analyzer- oder Fetcher-Services soll das System weiterhin eingeschränkt funktionsfähig bleiben (Fehlertoleranz).            | Hoch          | US-03              |
+| **FA-09** | Das System synchronisiert gemeinsam genutzte Ressourcen (z. B. Cache, API-Zugriff), um Dateninkonsistenzen zu vermeiden.                      | Mittel        | US-03              |
+| **FA-10** | Alle Systemkomponenten kommunizieren über gRPC-Schnittstellen zur effizienten Datenübertragung.                                               | Hoch          | US-05              |
 
 ---
 
