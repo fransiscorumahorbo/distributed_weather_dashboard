@@ -87,6 +87,109 @@ Das folgende PlantUML-Diagramm zeigt den fachlichen und technischen Kontext des 
 
 ## 4. Lösungsstrategie
 
+Dieses Kapitel beschreibt die grundlegenden Architekturentscheidungen, die maßgeblich das Design des Systems „Distributed Weather Dashboard“ prägen.  
+Die Entscheidungen wurden auf Basis der funktionalen Anforderungen (Kap. 1) sowie der nicht-funktionalen Qualitätsziele (Kap. 10) getroffen.  
+Ziel ist die Entwicklung eines verteilten, skalierbaren und transparenten Systems zur Aggregation von Wetterdaten aus mehreren externen Quellen.
+
+---
+
+## 4.1 Detaillierte technische Analyse
+
+| Kategorie                      | Entscheidung / Begründung                                                                                                                                               |
+|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Umgebung**                   | Das System wird containerisiert auf der HAW Informatik Compute Cloud (ICC) betrieben. Die Services laufen in separaten Docker-Containern, orchestriert über Kubernetes. |
+| **Programmiersprache**         | Python 3.12 - wegen breiter Unterstützung für REST/gRPC.                                                                                                                |
+| **Kommunikation intern**       | gRPC mit Protocol Buffers (proto3). Vorteil: Binäres, typisiertes Protokoll mit geringem Overhead für Service-zu-Service-Kommunikation.                                 |
+| **Kommunikation extern**       | HTTP/REST zu öffentlichen Wetter-APIs.                                                                                                                                  |
+| **Frameworks & Libraries**     | Flask (Aggregator REST API), grpcio / grpcio-tools (interne RPCs), requests (HTTP-Zugriffe).                                                                            |
+| **Build & Deployment**         | Docker Compose (lokal), Kubernetes (Deployment auf ICC).                                                                                                                |
+| **CI/CD-Tooling**              | GitLab CI mit automatischen Linter-Checks (flake8), Unit-Tests (pytest) und Build-Pipeline (Docker).                                                                    |
+| **Persistenz**                 | Keine dauerhafte Datenhaltung (stateless Design). Caching über In-Memory Dictionary (TTL = 60 s).                                                                       |
+| **Netzwerktopologie**          | Stern-Topologie: Aggregator als zentraler Koordinator <-> mehrere Analyzer über gRPC <-> externe APIs über HTTPS.                                                       |
+
+Das Deployment erfolgt auf der HAW Informatik Compute Cloud (ICC), welche Quoten zur fairen Ressourcenverteilung durchsetzt.  
+Jeder Nutzer verfügt standardmäßig über:
+
+| Ressource            | Limit         |
+|----------------------|---------------|
+| CPU-Kerne            | 8             |
+| Arbeitsspeicher      | 4 GB          |
+| Cloud-Speicher       | 100 GB        |
+| Pods                 | 50            |
+| Services             | 10            |
+| Persistent Volumes   | 5             |
+
+#### Auswirkungen auf das Systemdesign
+- **Skalierbarkeit:** Die Anzahl parallel lauffähiger Analyzer-Instanzen ist durch die Quoten begrenzt. Tests zur horizontalen Skalierung werden daher im Rahmen von 1–4 Analyzer-Instanzen durchgeführt.  
+- **Ressourceneffizienz:** Alle Container werden bewusst leichtgewichtig gehalten (Python-Base-Image, kein persistenter Speicher).  
+- **Requests & Limits:** Jedes Deployment enthält explizite Ressourcenanforderungen, um planbare Performance zu gewährleisten (z.B. **0.2 CPU, 512 MiB RAM** pro Analyzer).
+
+---
+
+## 4.2 Lösungsmethoden und Architekturprinzipien
+
+Das System folgt einer **serviceorientierten Architektur (SOA)** mit klar getrennten, unabhängig skalierbaren Services:
+
+1. **Aggregator-Service**  
+   - Bietet die REST-Schnittstelle `/weather?city=<city>` für Nutzer oder externe Systeme.  
+   - Verteilt eingehende Anfragen parallel an mehrere Analyzer.  
+   - Führt Ergebnisse zusammen (Aggregation, Mittelwerte, Quellenangaben).  
+
+2. **Analyzer-Services (3 Instanzen)**  
+   - Jeder Analyzer ist spezialisiert auf eine externe Wetterquelle.  
+   - Kommuniziert mit Aggregator über gRPC.   
+
+3. **Fetcher-Komponente (intern in Analyzer)**  
+   - Verantwortlich für REST-Kommunikation mit externer API, inklusive Retry + Circuit Breaker.  
+   - Caching (TTL 60 s).  
+
+Diese Struktur unterstützt **Shared Resources (API-Keys, Infrastruktur)**,  
+**Openness (einfache Integration weiterer Analyzer)**,  
+**Transparency (Quellenangabe im Ergebnis)**  
+und **Scaling (horizontale Skalierung der Analyzer)**.
+
+Außerdem folgt jeder Service intern einer mehrschichtigen Architektur:
+- **Präsentationsschicht:** REST/gRPC Endpunkte
+- **Geschäftslogik:** Datenverarbeitung, Aggregation
+- **Datenzugriff:** Externe API-Kommunikation, Caching
+
+Dadurch wird eine lose Kopplung und hohe Kohäsion erreicht.
+
+---
+
+## 4.3 Vorgehensmodell und Organisation
+
+| Aspekt                     | Entscheidung                                                                                      |
+|----------------------------|---------------------------------------------------------------------------------------------------|
+| **Vorgehensmodell**        | Iterativ-inkrementell (Scrum-ähnlich) mit wöchentlichen Sprints.                                  |
+| **Artefakte**              | Jede Woche: Report (Reflexion + Fortschritt), ARC42-Dokumentation im Repository, CI-Status.       |
+| **Review-Zyklen**          | Jede 3. Woche: Präsentation und Review durch Betreuer.                                            |
+| **Dokumentation**          | „Living Documentation“ in Markdown, automatisch versioniert im Git-Repository (`/docs/arc42.md`). |
+| **Entscheidungsnachweise** | Architekturentscheidungen werden in `/docs/decisions/` als ADR-Dateien dokumentiert.              |
+
+---
+
+## 4.4 Technologische Eckpfeiler
+
+| Technologischer Baustein       | Zweck / Nutzen                                                                  |
+|--------------------------------|---------------------------------------------------------------------------------|
+| **gRPC / Protobuf**            | Hochperformante, typisierte RPC-Kommunikation zwischen Aggregator und Analyzer. |
+| **REST / HTTP**                | Standardisierte externe API-Zugriffe (externe Wetterdienste).                   |
+| **Docker / Kubernetes (ICC)**  | Portables Deployment, horizontale Skalierung und Lastverteilung.                |
+| **CI/CD Pipeline (GitLab)**    | Automatisierte Builds, Tests, Linting und Dokumentationsprüfung.                |
+
+---
+
+## 4.5 Verknüpfung mit Qualitätszielen
+
+| Qualitätsziel                   | Szenario                                                                     | Lösungsansatz                                              | Verweis               |
+|---------------------------------|------------------------------------------------------------------------------|------------------------------------------------------------|-----------------------|
+| **Skalierbarkeit**              | Bei hoher Anfragezahl kann das System weitere Analyzer-Container hinzufügen. | Kubernetes Deployment + horizontale Skalierung.            | -> Kap. 10 (NFA-05)   |
+| **Transparenz**                 | Nutzer erhält Wetterdaten inkl. Quellenangabe und Aggregationsdetails.       | Aggregator liefert „source breakdown“ im JSON-Ergebnis.    | -> Kap. 2 & 6         |
+| **Fehlertoleranz**              | Eine API fällt aus, zwei liefern Daten -> System bleibt funktionsfähig.      | Retry-Mechanismus + Circuit Breaker + Partial Results.     | -> Kap. 10 (NFA-04)   |
+| **Offenheit / Erweiterbarkeit** | Integration neuer APIs mit minimalem Aufwand.                                | Standardisiertes gRPC-Interface `ComputeForCity()`.        | -> Kap. 5             |
+| **Shared Resources**            | Nutzung gemeinsamer Ressourcen (Container, Load Balancer, API Keys).         | Gemeinsame Infrastruktur auf ICC mit zentralem Monitoring. | -> Kap. 7             |
+
 ---
 
 ## 5. Bausteinsicht
@@ -110,9 +213,14 @@ Das folgende PlantUML-Diagramm zeigt den fachlichen und technischen Kontext des 
 Die wichtigsten Architekturentscheidungen werden im Ordner  
 [`/docs/decisions`](./decisions/) dokumentiert.
 
-| ID       | Entscheidung                                     | Link                                            |
-|----------|--------------------------------------------------|-------------------------------------------------|
-| ADR-0001 | Wahl der Sprache & Kommunikation (Python + gRPC) | [ADR-0001](./decisions/0001-use-python-grpc.md) |
+| ID       | Entscheidung                                                 | Link                                               |
+|----------|--------------------------------------------------------------|----------------------------------------------------|
+| ADR-0001 | Wahl der Sprache & Kommunikation (Python + gRPC)             | [ADR-0001](./decisions/0001-use-python-grpc.md)    |
+| ADR-0002 | Wahl einer serviceorientierten Architektur (SOA)             | [ADR-0002](./decisions/0002-architecture-style.md) |
+| ADR-0003 | Kommunikationsprotokolle (gRPC intern, REST extern)          | [ADR-0003](./decisions/0003-communication-prot.md) |
+| ADR-0004 | Containerisierung & Deployment (Kubernetes auf ICC)          | [ADR-0004](./decisions/0004-deployment.md)         |
+| ADR-0005 | Fehlerbehandlung & Resilienz (Retry, Circuit Breaker, Cache) | [ADR-0005](./decisions/0005-error-handling.md)     |
+| ADR-0006 | CI/CD Pipeline und Qualitätssicherung                        | [ADR-0006](./decisions/0006-ci-cd.md)              |
 
 ---
 
