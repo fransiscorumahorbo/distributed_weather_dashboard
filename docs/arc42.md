@@ -66,6 +66,18 @@ Das Projekt dient somit nicht nur der Entwicklung einer funktionalen Anwendung, 
 | **US-07** | Als Entwickler möchte ich neue Quellen für Wetterdaten (APIs) hinzufügen oder austauschen können.                                     |  
 | **US-08** | Als Entwickler möchte ich Testdaten einspeisen können, um die Datenverarbeitung unabhängig von der externen API zu testen.            |
 
+#### 1.4.1 Use Cases
+
+Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
+
+| **Use Case ID** | **Titel**                                         | **Link**                                                                            |
+|-----------------|---------------------------------------------------|-------------------------------------------------------------------------------------|
+| UC-01           | Wetterdaten am aktuellen Standort anzeigen        | [UC-01](./usecases.md#use-case-1-wetterdaten-am-aktuellen-standort-anzeigen)        |
+| UC-02           | Wetterdaten einer Stadt suchen und anzeigen       | [UC-02](./usecases.md#use-case-2-wetterdaten-einer-stadt-suchen-und-anzeigen)       |
+| UC-03           | Tages- und Verlaufsdaten anzeigen                 | [UC-03](./usecases.md#use-case-3-tages--und-verlaufsdaten-anzeigen)                 |
+| UC-04           | Neue Wetterdatenquellen hinzufügen                | [UC-04](./usecases.md#use-case-4-neue-wetterdatenquellen-hinzufügen)                |
+| UC-05           | Testdaten einspeisen und Datenverarbeitung prüfen | [UC-05](./usecases.md#use-case-5-testdaten-einspeisen-und-datenverarbeitung-prüfen) |
+
 ---
 
 ### 1.5 Funktionale Anforderungen
