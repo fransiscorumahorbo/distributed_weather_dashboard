@@ -43,13 +43,13 @@ Das Projekt dient somit nicht nur der Entwicklung einer funktionalen Anwendung, 
 
 ### 1.3 Stakeholder
 
-| **Stakeholder**                                 | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                                                                            |
-|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Projektteam (Entwickler)**                    | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren<br>- Nachvollziehbare Entwicklungs- und Testprozesse |
-| **Betreuer / Dozent**                           | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Klare Dokumentation nach ARC42-Standard<br>- Sichtbare Anwendung der Themen *Shared Resources*, *Openness*, *Transparency*, *Scaling*<br>- Präsentierbare, funktionsfähige Demonstration             |
-| **Nutzer / Tester**                             | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige API-Antwortzeiten<br>- Einheitliche Schnittstelle unabhängig von der internen Verteilung (Verteilungstransparenz)<br>- Fehlertolerantes Verhalten bei API-Ausfällen        |
-| **Externe API-Provider (z. B. OpenWeatherMap)** | Bereitstellung von Wetterdaten über standardisierte REST-Schnittstellen                                                                    | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate<br>- Caching zur Reduktion unnötiger Anfragen                                           |
-| **Infrastruktur / HAW ICC**                     | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert<br>- Skalierbares Setup, das auf mehreren Knoten lauffähig ist                               |
+| **Stakeholder**                                 | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                                                                |
+|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Projektteam (Entwickler)**                    | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren                                          |
+| **Betreuer / Dozent**                           | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Klare Dokumentation nach ARC42-Standard<br>- Sichtbare Anwendung der Themen *Shared Resources*, *Openness*, *Transparency*, *Scaling*<br>- Präsentierbare, funktionsfähige Demonstration |
+| **Nutzer**                                      | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige Anwendung                                                                                                                                                      |
+| **Externe API-Provider (z. B. OpenWeatherMap)** | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                                                             |
+| **Infrastruktur / HAW ICC**                     | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                                                                  |
 
 ---
 
@@ -57,14 +57,13 @@ Das Projekt dient somit nicht nur der Entwicklung einer funktionalen Anwendung, 
 
 | **ID**    | **User Story**                                                                                                                        | 
 |-----------|---------------------------------------------------------------------------------------------------------------------------------------|
-| **US-01** | Als Nutzer möchte ich, dass das System automatisch meine Lokation erkennt und die aktuellen Wetterdaten meiner Lokation anzeigt.      |
-| **US-02** | Als Nutzer möchte ich nach einer Stadt suchen und mir die Wetterdaten anzeigen lassen.                                                |
-| **US-03** | Als Nutzer möchte ich über das Dashboard mir die Wetterdaten über den ganzen Tag anschauen.                                           |
-| **US-04** | Als Nutzer möchte ich die aktuellen  Wetterdaten wie Temperatur, Niederschlag und Luftfeuchtigkeit sehen.                             | 
-| **US-05** | Als Nutzer möchte ich die Verlaufsdaten der letzten Stunden einsehen können.                                                          |
-| **US-06** | Als Nutzer möchte ich verständliche Einheiten und Bezeichnungen wie °C, % und mm Regen sehen.                                         |
-| **US-07** | Als Entwickler möchte ich neue Quellen für Wetterdaten (APIs) hinzufügen oder austauschen können.                                     |  
-| **US-08** | Als Entwickler möchte ich Testdaten einspeisen können, um die Datenverarbeitung unabhängig von der externen API zu testen.            |
+| **US-01** | Als Nutzer möchte ich nach einer Stadt suchen und mir die Wetterdaten anzeigen lassen.                                                |
+| **US-02** | Als Nutzer möchte ich über das Dashboard mir die Wetterdaten über den ganzen Tag anschauen.                                           |
+| **US-03** | Als Nutzer möchte ich die aktuellen  Wetterdaten wie Temperatur, Niederschlag und Luftfeuchtigkeit sehen.                             | 
+| **US-04** | Als Nutzer möchte ich verständliche Einheiten und Bezeichnungen wie °C, % und mm Regen sehen.                                         |
+| **US-05** | Als Nutzer möchte ich, dass das System automatisch meine Lokation erkennt und die aktuellen Wetterdaten meiner Lokation anzeigt.      |
+| **US-06** | Als Entwickler möchte ich neue Quellen für Wetterdaten (APIs) hinzufügen oder austauschen können.                                     |  
+| **US-07** | Als Entwickler möchte ich Testdaten einspeisen können, um die Datenverarbeitung unabhängig von der externen API zu testen.            |
 
 #### 1.4.1 Use Cases
 
@@ -72,9 +71,9 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 | **Use Case ID** | **Titel**                                         | **Link**                                                                            |
 |-----------------|---------------------------------------------------|-------------------------------------------------------------------------------------|
-| UC-01           | Wetterdaten am aktuellen Standort anzeigen        | [UC-01](./usecases.md#use-case-1-wetterdaten-am-aktuellen-standort-anzeigen)        |
-| UC-02           | Wetterdaten einer Stadt suchen und anzeigen       | [UC-02](./usecases.md#use-case-2-wetterdaten-einer-stadt-suchen-und-anzeigen)       |
-| UC-03           | Tages- und Verlaufsdaten anzeigen                 | [UC-03](./usecases.md#use-case-3-tages--und-verlaufsdaten-anzeigen)                 |
+| UC-01           | Wetterdaten einer Stadt suchen und anzeigen       | [UC-01](./usecases.md#use-case-1-wetterdaten-einer-stadt-suchen-und-anzeigen)       |
+| UC-02           | Tages- und Verlaufsdaten anzeigen                 | [UC-02](./usecases.md#use-case-2-tages--und-verlaufsdaten-anzeigen)                 |
+| UC-03           | Wetterdaten am aktuellen Standort anzeigen        | [UC-03](./usecases.md#use-case-3-wetterdaten-am-aktuellen-standort-anzeigen)        |
 | UC-04           | Neue Wetterdatenquellen hinzufügen                | [UC-04](./usecases.md#use-case-4-neue-wetterdatenquellen-hinzufügen)                |
 | UC-05           | Testdaten einspeisen und Datenverarbeitung prüfen | [UC-05](./usecases.md#use-case-5-testdaten-einspeisen-und-datenverarbeitung-prüfen) |
 
@@ -84,16 +83,14 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 | **ID**    | **Beschreibung**                                                                                                                                                   | **Priorität** | **Abgeleitet aus** |
 |-----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|--------------------|
-| **FA-01** | Das System erkennt automatisch den Standort des Nutzers (z. B. über IP-Geolokation oder Browser-API) und zeigt die entsprechenden Wetterdaten an.                  | Hoch          | US-01              |
-| **FA-02** | Das System ermöglicht die Eingabe einer Stadt über ein Suchfeld und ruft die zugehörigen Wetterdaten über die externe REST-API ab.                                 | Hoch          | US-02              |
-| **FA-03** | Das Dashboard zeigt Wetterdaten im zeitlichen Verlauf eines Tages an (z. B. stündliche Messwerte).                                                                 | Mittel        | US-03              |
-| **FA-04** | Das System stellt aktuelle Wetterwerte wie Temperatur, Niederschlag und Luftfeuchtigkeit in Echtzeit dar.                                                          | Hoch          | US-04              |
-| **FA-05** | Das System bietet die Möglichkeit, Verlaufsdaten der letzten Stunden anzuzeigen (z. B. Durchschnitts- oder Minimal-/Maximalwerte).                                 | Mittel        | US-05              |
-| **FA-06** | Alle dargestellten Wetterwerte werden mit verständlichen und einheitlichen Einheiten (°C, %, mm Regen) angezeigt.                                                  | Hoch          | US-06              |
-| **FA-07** | Das System erlaubt Entwicklern, neue Wetterdatenquellen (z. B. zusätzliche APIs) über eine klar definierte Schnittstelle hinzuzufügen oder auszutauschen.          | Mittel        | US-07              |
-| **FA-08** | Das System bietet Entwicklern die Möglichkeit, Testdaten lokal oder über eine Simulation einzuspeisen, um die Verarbeitung unabhängig von externen APIs zu testen. | Mittel        | US-08              |
-| **FA-09** | Bei erfolgreicher Abfrage speichert das System die Wetterdaten temporär im Cache, um wiederholte API-Abfragen zu vermeiden.                                        | Mittel        | US-02, US-03       |
-| **FA-10** | Das System aktualisiert die angezeigten Wetterdaten in regelmäßigen Abständen automatisch (z. B. alle 60 Sekunden).                                                | Mittel        | US-01, US-04       |
+| **FA-01** | Das System ermöglicht die Eingabe einer Stadt über ein Suchfeld und ruft die zugehörigen Wetterdaten ab.                                                           | Hoch          | US-01              |
+| **FA-02** | Das System stellt aktuelle Wetterwerte wie Temperatur, Niederschlag und Luftfeuchtigkeit dar.                                                                      | Hoch          | US-03              |
+| **FA-03** | Alle dargestellten Wetterwerte werden mit verständlichen und einheitlichen Einheiten (°C, %, mm Regen) angezeigt.                                                  | Hoch          | US-04              |
+| **FA-04** | Das Dashboard zeigt Wetterdaten im zeitlichen Verlauf eines Tages an (stündliche Messwerte).                                                                       | Mittel        | US-02              |
+| **FA-05** | Das System erkennt automatisch den Standort des Nutzers (z. B. über IP-Geolokation oder Browser-API) und zeigt die entsprechenden Wetterdaten an.                  | Niedrig       | US-05              |
+| **FA-06** | Das System erlaubt Entwicklern, neue Wetterdatenquellen (z. B. zusätzliche APIs) über eine klar definierte Schnittstelle hinzuzufügen oder auszutauschen.          | Mittel        | US-06              |
+| **FA-07** | Das System bietet Entwicklern die Möglichkeit, Testdaten lokal oder über eine Simulation einzuspeisen, um die Verarbeitung unabhängig von externen APIs zu testen. | Mittel        | US-07              |
+| **FA-08** | Bei erfolgreicher Abfrage speichert das System die Wetterdaten temporär im Cache, um wiederholte API-Abfragen zu vermeiden.                                        | Mittel        | US-01, US-02       |
 
 ---
 
@@ -152,17 +149,17 @@ Ziel ist die Entwicklung eines verteilten, skalierbaren und transparenten System
 
 ## 4.1 Detaillierte technische Analyse
 
-| Kategorie                      | Entscheidung / Begründung                                                                                                                                               |
-|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Umgebung**                   | Das System wird containerisiert auf der HAW Informatik Compute Cloud (ICC) betrieben. Die Services laufen in separaten Docker-Containern, orchestriert über Kubernetes. |
-| **Programmiersprache**         | Python 3.12 - wegen breiter Unterstützung für REST/gRPC.                                                                                                                |
-| **Kommunikation intern**       | gRPC mit Protocol Buffers (proto3). Vorteil: Binäres, typisiertes Protokoll mit geringem Overhead für Service-zu-Service-Kommunikation.                                 |
-| **Kommunikation extern**       | HTTP/REST zu öffentlichen Wetter-APIs.                                                                                                                                  |
-| **Frameworks & Libraries**     | Flask (Aggregator REST API), grpcio / grpcio-tools (interne RPCs), requests (HTTP-Zugriffe).                                                                            |
-| **Build & Deployment**         | Docker Compose (lokal), Kubernetes (Deployment auf ICC).                                                                                                                |
-| **CI/CD-Tooling**              | GitLab CI mit automatischen Linter-Checks (flake8), Unit-Tests (pytest) und Build-Pipeline (Docker).                                                                    |
-| **Persistenz**                 | Keine dauerhafte Datenhaltung (stateless Design). Caching über In-Memory Dictionary (TTL = 60 s).                                                                       |
-| **Netzwerktopologie**          | Stern-Topologie: Aggregator als zentraler Koordinator <-> mehrere Analyzer über gRPC <-> externe APIs über HTTPS.                                                       |
+| Kategorie                  | Entscheidung / Begründung                                                                                                                                               |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Umgebung**               | Das System wird containerisiert auf der HAW Informatik Compute Cloud (ICC) betrieben. Die Services laufen in separaten Docker-Containern, orchestriert über Kubernetes. |
+| **Programmiersprache**     | Python 3.12 - wegen breiter Unterstützung für REST/gRPC.                                                                                                                |
+| **Kommunikation intern**   | gRPC mit Protocol Buffers (proto3). Vorteil: Binäres, typisiertes Protokoll mit geringem Overhead für Service-zu-Service-Kommunikation.                                 |
+| **Kommunikation extern**   | HTTP/REST zu öffentlichen Wetter-APIs.                                                                                                                                  |
+| **Frameworks & Libraries** | Flask (Aggregator REST API), grpcio / grpcio-tools (interne RPCs), requests (HTTP-Zugriffe).                                                                            |
+| **Build & Deployment**     | Docker Compose (lokal), Kubernetes (Deployment auf ICC).                                                                                                                |
+| **CI/CD-Tooling**          | GitLab CI mit automatischen Linter-Checks (flake8), Unit-Tests (pytest) und Build-Pipeline (Docker).                                                                    |
+| **Persistenz**             | Keine dauerhafte Datenhaltung (stateless Design). Caching über In-Memory Dictionary (TTL = 60 s).                                                                       |
+| **Netzwerktopologie**      | Stern-Topologie: Aggregator als zentraler Koordinator <-> mehrere Analyzer über gRPC <-> externe APIs über HTTP.                                                        |
 
 Das Deployment erfolgt auf der HAW Informatik Compute Cloud (ICC), welche Quoten zur fairen Ressourcenverteilung durchsetzt.  
 Jeder Nutzer verfügt standardmäßig über:
