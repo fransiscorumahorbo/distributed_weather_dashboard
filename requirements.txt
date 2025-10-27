@@ -1,0 +1,6 @@
+flask
+grpcio
+grpcio-tools
+requests
+pytest
+flake8
