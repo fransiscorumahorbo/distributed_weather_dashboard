@@ -21,13 +21,13 @@ Ziel des Projekts ist es, ein **modular aufgebautes System** zu entwickeln, das:
 
 ### 1.2 Stakeholder
 
-| **Stakeholder**                                 | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                                                                |
-|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Projektteam (Entwickler)**                    | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren                                          |
-| **Betreuer / Dozent**                           | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Klare Dokumentation nach ARC42-Standard<br>- Sichtbare Anwendung der Themen *Shared Resources*, *Openness*, *Transparency*, *Scaling*<br>- Präsentierbare, funktionsfähige Demonstration |
-| **Nutzer**                                      | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige Anwendung                                                                                                                                                      |
-| **Externe API-Provider (z. B. OpenWeatherMap)** | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                                                             |
-| **Infrastruktur / HAW ICC**                     | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                                                                  |
+| **Stakeholder**              | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                                                                |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Projektteam (Entwickler)** | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren                                          |
+| **Betreuer / Dozent**        | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Klare Dokumentation nach ARC42-Standard<br>- Sichtbare Anwendung der Themen *Shared Resources*, *Openness*, *Transparency*, *Scaling*<br>- Präsentierbare, funktionsfähige Demonstration |
+| **Nutzer**                   | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige Anwendung                                                                                                                                                      |
+| **Externe API-Provider**     | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                                                             |
+| **Infrastruktur / HAW ICC**  | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                                                                  |
 
 ---
 
@@ -78,7 +78,7 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 - Programmiersprache: **Python 3.12**
 - Kommunikation: **gRPC** (Remote Procedure Call)
-- API-Anbindung: **RESTful API (Schnittstelle zu OpenWeatherMap)**
+- API-Anbindung: **RESTful API**
 - Deployment: **Containerbasiert (Docker)**  
 - Entwicklungsplattform: **HAW Informatik Compute Cloud (ICC)**
 - Versionsverwaltung: **GitLab Repository**
@@ -111,11 +111,11 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 ### 3.1 Fachlicher Kontext
 
-| Kommunikationspartner                                         | Eingaben an System                                           | Ausgaben vom System                                                               |
-|---------------------------------------------------------------|--------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Nutzer (Frontend / API-Client)                                | Anfrage GET /weather?city=\<city> mit optionalen Parametern  | Aggregierte Wetterdaten (Temperatur, Feuchtigkeit, Quellenangaben) im JSON-Format |
-| Externe Wetter-APIs (OpenWeatherMap, WeatherAPI, Meteostat)   | –                                                            | Rohdaten zu Wetterparametern für angefragte Stadt (REST-Responses)                |
-| Entwicklungsumgebung (ICC)                                    | Containerbereitstellung, Netzwerkressourcen                  | Laufzeitumgebung für verteilte Services (Aggregator, Analyzer)                    |
+| Kommunikationspartner                                     | Eingaben an System                                           | Ausgaben vom System                                                               |
+|-----------------------------------------------------------|--------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Nutzer (Frontend / API-Client)                            | Anfrage GET /weather?city=\<city> mit optionalen Parametern  | Aggregierte Wetterdaten (Temperatur, Feuchtigkeit, Quellenangaben) im JSON-Format |
+| Externe Wetter-APIs (Open-Meteo, Bright Sky, Weather API) | –                                                            | Rohdaten zu Wetterparametern für angefragte Stadt (REST-Responses)                |
+| Entwicklungsumgebung (ICC)                                | Containerbereitstellung, Netzwerkressourcen                  | Laufzeitumgebung für verteilte Services (Aggregator, Analyzer)                    |
 
 
 
@@ -149,6 +149,13 @@ Jeder Nutzer verfügt standardmäßig über:
 - **Ressourceneffizienz:** Alle Container werden bewusst leichtgewichtig gehalten (Python-Base-Image, kein persistenter Speicher).  
 - **Requests & Limits:** Jedes Deployment enthält explizite Ressourcenanforderungen, um planbare Performance zu gewährleisten (z.B. **0.2 CPU, 512 MiB RAM** pro Analyzer).
 
+### 3.4 Externe Schnittstellen
+
+- In diesem Abschnitt werden die externen Schnittstellen des Systems beschrieben. Hierbei wird unterschieden zwischen der **Nutzer-API** (Frontend) und den **externen Wetter-APIs**.
+
+#### 3.4.1 Nutzer-API (Frontend)
+
+#### 3.4.2 Externe Wetter-APIs 
 
 ---
 
@@ -203,6 +210,12 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ---
 
 ## 5. Bausteinsicht
+
+### 5.1 Level 0: Systemübersicht
+
+### 5.2 Level 1: Bausteinübersicht (Aggregator + Analyzer)
+
+### 5.3 Interne Schnittstellen (gRPC-Protobuf)
 
 ---
 
