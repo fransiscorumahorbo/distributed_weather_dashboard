@@ -213,13 +213,84 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 5.1 Level 0: Systemübersicht
 
+![Systemübersicht](./diagrams/Bausteinsicht_lvl0.png)
+
+#### Bausteine:
+
+| Komponente              | Beschreibung                                                                                                                           |
+|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| Aggregator              | Zentrale Koordination: empfängt Nutzeranfragen, verteilt sie an Analyzer, aggregiert Ergebnisse.                                       |
+| Analyzer                | Service zur Datenbeschaffung und Analyse einer spezifischen Wetterquelle. Enthält intern den Fetcher für die externe Datenbeschaffung. |
+| External APIs           | Drittanbieter-Wetterquellen.                                      ![img.png](img.png)                                                                     |
+| Client (User / Browser) | Nutzer, der über /weather?city=<city> Wetterdaten abruft.                                                                              |
+
+
 ### 5.2 Level 1: Bausteinübersicht (Aggregator + Analyzer)
+
+![Bausteinübersicht](./diagrams/Bausteinsicht_lvl1.png)
+
+#### Bausteine:
+- Aggregator:
+
+| Komponente             | Beschreibung                                                                                       |
+|------------------------|----------------------------------------------------------------------------------------------------|
+| AggregatorAPI (Flask)  | Stellt den REST-Endpunkt /weather?city=<city> bereit und empfängt Benutzeranfragen.                |
+| RequestHandler         | Nimmt eingehende Anfragen entgegen, validiert Parameter und erzeugt eine eindeutige request_id.    |
+| GRPCClientManager      | Sendet parallel gRPC-Anfragen an alle verfügbaren Analyzer-Services und verwaltet deren Antworten. |
+| ResultAggregator       | Kombiniert die Ergebnisse der Analyzer (Durchschnittswerte, Quellenzusammenführung).               |
+| ResponseFormatter      | Formatiert die aggregierten Ergebnisse als JSON-Antwort für den REST-Client.                       |
+
+- Analyzer:
+
+| Komponente            | Beschreibung                                                                                                                                       |
+|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| AnalyzerServer (gRPC) | Nimmt gRPC-Anfragen vom Aggregator entgegen und leitet sie an den AnalyzerService weiter.                                                          |
+| AnalyzerLogic         | Enthält die zentrale Logik des Analyzers. Erstellt das DTO, welches an den Aggregator gesendet wird.                                               |
+| Fetcher               | Holt Wetterdaten von der jeweiligen externen API. Nutzt Caching und Circuit Breaker, um die Last zu reduzieren und Fehlertoleranz sicherzustellen. |
+| WeatherResultDTO      | Definiert das strukturierte Rückgabeformat für den Aggregator.                                                                                     |
+
 
 ### 5.3 Interne Schnittstellen (gRPC-Protobuf)
 
 ---
 
 ## 6. Laufzeitsicht
+
+![Laufzeitsicht](./diagrams/laufzeitsicht.png)
+
+#### Beschreibung am Beispiel eines externen API-Aufrufs:
+1. **Anfrageeingang**
+   - Nutzer (oder externer Client) sendet eine HTTP-GET-Anfrage an den Aggregator-Endpunkt: GET /weather?city=Hamburg
+   - Die Anfrage wird vom AggregatorAPI (Flask) entgegengenommen.
+2. **Anfrageverarbeitung im Aggregator**
+   - Der RequestHandler prüft die Parameter und erstellt eine eindeutige request_id.
+   - Anschließend übergibt er die Anfrage an den GRPCClientManager.
+3. **Verteilung an Analyzer-Services**
+   - Der GRPCClientManager sendet parallel gRPC-Requests an alle aktiven Analyzer-Instanzen (z. B. Analyzer 1 = Open-Meteo, Analyzer 2 = Bright Sky, Analyzer 3 = WeatherAPI).
+   - Jeder Analyzer verarbeitet die Anfrage unabhängig.
+4. **Verarbeitung im Analyzer**
+   - Der AnalyzerServer empfängt den gRPC-Aufruf ComputeForCity(city) vom Aggregator.
+   - Er leitet diesen an AnalyzerLogic weiter, der die Anfrage domänenspezifisch verarbeitet.
+   - AnalyzerLogic ruft den Fetcher auf, um aktuelle Wetterdaten von der jeweiligen externen API abzurufen.
+5. **Datenbeschaffung und Fehlerbehandlung**
+   - Der Fetcher prüft zunächst, ob Daten im Cache vorhanden sind (TTL = 60 Sekunden).
+     - Wenn Cache-Hit -> Daten werden direkt zurückgegeben.
+     - Wenn Cache-Miss -> ein HTTP-Request wird an die zugehörige API gesendet (z. B. Open-Meteo REST-Endpunkt).
+   - Bei fehlgeschlagenen Requests greift ein Retry-Mechanismus mit exponentiellem Backoff.
+   - Nach fünf aufeinanderfolgenden Fehlern öffnet der Circuit Breaker und blockiert neue Requests für 60 Sekunden.
+6. **Rückgabe der Ergebnisse**
+   - Der Fetcher liefert strukturierte Wetterdaten an den AnalyzerService.
+   - Der AnalyzerService erstellt ein DTO (Data Transfer Object) und sendet es über gRPC an den Aggregator zurück.
+7. **Aggregation und Antwortaufbereitung**
+   - Der GRPCClientManager sammelt alle Analyzer-Ergebnisse.
+   - Der ResultAggregator kombiniert sie.
+   - Der ResponseFormatter formatiert das Gesamtergebnis als JSON-Antwort.
+8. **Antwort an den Nutzer**
+   - Die fertige JSON-Antwort wird vom AggregatorAPI mit HTTP 200 OK an den Nutzer gesendet.
+   - Jede Antwort enthält:
+     - request_id zur Nachverfolgung
+     - Wetterdaten (Temperatur, Feuchtigkeit, Quelle)
+     - Zeitstempel und beteiligte Analyzer
 
 ---
 
