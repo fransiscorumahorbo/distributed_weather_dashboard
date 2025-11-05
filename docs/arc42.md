@@ -20,13 +20,13 @@ Ziel des Projekts ist es, ein **modular aufgebautes System** zu entwickeln, das:
 
 ### 1.2 Stakeholder
 
-| **Stakeholder**              | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                                                                |
-|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Projektteam (Entwickler)** | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren                                          |
-| **Betreuer / Dozent**        | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Klare Dokumentation nach ARC42-Standard<br>- Sichtbare Anwendung der Themen *Shared Resources*, *Openness*, *Transparency*, *Scaling*<br>- Präsentierbare, funktionsfähige Demonstration |
-| **Nutzer**                   | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige Anwendung                                                                                                                                                      |
-| **Externe API-Provider**     | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                                                             |
-| **Infrastruktur / HAW ICC**  | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                                                                  |
+| **Stakeholder**              | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                       |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Projektteam (Entwickler)** | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren |
+| **Betreuer / Dozent**        | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Nachvollziehbares Projektmanagement nach SE-Methodiken<br>- Präsentierbare, funktionsfähige Demonstration                                       |
+| **Nutzer**                   | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige Anwendung                                                                                                             |
+| **Externe API-Provider**     | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                    |
+| **Infrastruktur / HAW ICC**  | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                         |
 
 ---
 
@@ -38,9 +38,8 @@ Ziel des Projekts ist es, ein **modular aufgebautes System** zu entwickeln, das:
 | **US-02** | Als Nutzer möchte ich über das Dashboard mir die Wetterdaten über den ganzen Tag anschauen.                                           |
 | **US-03** | Als Nutzer möchte ich die aktuellen  Wetterdaten wie Temperatur, Niederschlag und Luftfeuchtigkeit sehen.                             | 
 | **US-04** | Als Nutzer möchte ich verständliche Einheiten und Bezeichnungen wie °C, % und mm Regen sehen.                                         |
-| **US-05** | Als Nutzer möchte ich, dass das System automatisch meine Lokation erkennt und die aktuellen Wetterdaten meiner Lokation anzeigt.      |
-| **US-06** | Als Entwickler möchte ich neue Quellen für Wetterdaten (APIs) hinzufügen oder austauschen können.                                     |  
-| **US-07** | Als Entwickler möchte ich Testdaten einspeisen können, um die Datenverarbeitung unabhängig von der externen API zu testen.            |
+| **US-05** | Als Entwickler möchte ich neue Quellen für Wetterdaten (APIs) hinzufügen oder austauschen können.                                     |  
+| **US-06** | Als Entwickler möchte ich Testdaten einspeisen können, um die Datenverarbeitung unabhängig von der externen API zu testen.            |
 
 #### 1.4 Use Cases
 
@@ -50,9 +49,8 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 |-----------------|---------------------------------------------------|-------------------------------------------------------------------------------------|
 | UC-01           | Wetterdaten einer Stadt suchen und anzeigen       | [UC-01](./usecases.md#use-case-1-wetterdaten-einer-stadt-suchen-und-anzeigen)       |
 | UC-02           | Tages- und Verlaufsdaten anzeigen                 | [UC-02](./usecases.md#use-case-2-tages--und-verlaufsdaten-anzeigen)                 |
-| UC-03           | Wetterdaten am aktuellen Standort anzeigen        | [UC-03](./usecases.md#use-case-3-wetterdaten-am-aktuellen-standort-anzeigen)        |
-| UC-04           | Neue Wetterdatenquellen hinzufügen                | [UC-04](./usecases.md#use-case-4-neue-wetterdatenquellen-hinzufügen)                |
-| UC-05           | Testdaten einspeisen und Datenverarbeitung prüfen | [UC-05](./usecases.md#use-case-5-testdaten-einspeisen-und-datenverarbeitung-prüfen) |
+| UC-03           | Neue Wetterdatenquellen hinzufügen                | [UC-03](./usecases.md#use-case-3-neue-wetterdatenquellen-hinzufügen)                |
+| UC-04           | Testdaten einspeisen und Datenverarbeitung prüfen | [UC-04](./usecases.md#use-case-4-testdaten-einspeisen-und-datenverarbeitung-prüfen) |
 
 ---
 
@@ -63,11 +61,10 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 | **FA-01** | Das System ermöglicht die Eingabe einer Stadt über ein Suchfeld und ruft die zugehörigen Wetterdaten ab.                                                           | Hoch          | US-01              |
 | **FA-02** | Das System stellt aktuelle Wetterwerte wie Temperatur, Niederschlag und Luftfeuchtigkeit dar.                                                                      | Hoch          | US-03              |
 | **FA-03** | Alle dargestellten Wetterwerte werden mit verständlichen und einheitlichen Einheiten (°C, %, mm Regen) angezeigt.                                                  | Hoch          | US-04              |
-| **FA-04** | Das Dashboard zeigt Wetterdaten im zeitlichen Verlauf eines Tages an (stündliche Messwerte).                                                                       | Mittel        | US-02              |
-| **FA-05** | Das System erkennt automatisch den Standort des Nutzers (z. B. über IP-Geolokation oder Browser-API) und zeigt die entsprechenden Wetterdaten an.                  | Niedrig       | US-05              |
-| **FA-06** | Das System erlaubt Entwicklern, neue Wetterdatenquellen (z. B. zusätzliche APIs) über eine klar definierte Schnittstelle hinzuzufügen oder auszutauschen.          | Mittel        | US-06              |
-| **FA-07** | Das System bietet Entwicklern die Möglichkeit, Testdaten lokal oder über eine Simulation einzuspeisen, um die Verarbeitung unabhängig von externen APIs zu testen. | Mittel        | US-07              |
-| **FA-08** | Bei erfolgreicher Abfrage speichert das System die Wetterdaten temporär im Cache, um wiederholte API-Abfragen zu vermeiden.                                        | Mittel        | US-01, US-02       |
+| **FA-04** | Das Dashboard zeigt Wetterdaten im zeitlichen Verlauf eines Tages an (stündliche Messwerte).                                                                       | Hoch          | US-02              |
+| **FA-06** | Das System erlaubt Entwicklern, neue Wetterdatenquellen (z. B. zusätzliche APIs) über eine klar definierte Schnittstelle hinzuzufügen oder auszutauschen.          | Hoch          | US-06              |
+| **FA-07** | Das System bietet Entwicklern die Möglichkeit, Testdaten lokal oder über eine Simulation einzuspeisen, um die Verarbeitung unabhängig von externen APIs zu testen. | Hoch          | US-07              |
+| **FA-08** | Bei erfolgreicher Abfrage speichert das System die Wetterdaten temporär im Cache, um wiederholte API-Abfragen zu vermeiden.                                        | Hoch          | US-01, US-02       |
 
 ---
 

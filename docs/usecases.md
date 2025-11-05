@@ -39,31 +39,11 @@
 4. Die Analyzer-Services berechnen Durchschnittswerte.  
 5. Das Dashboard zeigt den Verlauf als Diagramm (Temperatur, Niederschlag, Luftfeuchtigkeit).  
 
-**Abgedeckte User Stories:** US-02, US-04  
+**Abgedeckte User Stories:** US-02, US-04
 
 ---
 
-### Use Case 3: Wetterdaten am aktuellen Standort anzeigen
-**Akteur:** Nutzer  
-**Ziel:** Der Nutzer möchte automatisch die Wetterdaten seines aktuellen Standorts sehen.  
-**Auslöser:** Der Nutzer öffnet das Dashboard.  
-**Vorbedingungen:**  
-- Der Nutzer hat der Standorterkennung (z. B. Browser-Geolokation) zugestimmt.  
-- Eine Internetverbindung besteht.  
-**Nachbedingungen:**  
-- Das Dashboard zeigt aktuelle Wetterdaten für den erkannten Standort an.  
-
-**Erfolgsszenario:**  
-1. Der Nutzer öffnet das *Distributed Weather Dashboard*.  
-2. Das System fragt die Standortdaten des Nutzers über die Browser-API ab.  
-3. Das System ermittelt die zugehörige Stadt basierend auf den Geokoordinaten.  
-4. Das System ruft die aktuellen Wetterdaten dieser Stadt über die externe REST-API ab.  
-5. Das System zeigt die Daten (Temperatur, Luftfeuchtigkeit, Niederschlag etc.) im Dashboard an.  
-
-**Abgedeckte User Stories:** US-05, US-03, US-04
-
----
-### Use Case 4: Neue Wetterdatenquellen hinzufügen
+### Use Case 3: Neue Wetterdatenquellen hinzufügen
 **Akteur:** Entwickler  
 **Ziel:** Der Entwickler möchte eine neue Datenquelle (API) hinzufügen oder eine bestehende austauschen.  
 **Auslöser:** Eine neue Datenquelle soll integriert oder eine alte ersetzt werden.  
@@ -83,7 +63,7 @@
 
 ---
 
-### Use Case 5: Testdaten einspeisen und Datenverarbeitung prüfen
+### Use Case 4: Testdaten einspeisen und Datenverarbeitung prüfen
 **Akteur:** Entwickler  
 **Ziel:** Der Entwickler möchte die Systemlogik mit Testdaten überprüfen, ohne auf externe APIs angewiesen zu sein.  
 **Auslöser:** Der Entwickler startet den Testmodus oder ein Testskript.  
