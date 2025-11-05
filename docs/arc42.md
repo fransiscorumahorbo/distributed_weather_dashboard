@@ -244,7 +244,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 | Komponente            | Beschreibung                                                                                                                                       |
 |-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| AnalyzerServer (gRPC) | Nimmt gRPC-Anfragen vom Aggregator entgegen und leitet sie an den AnalyzerService weiter.                                                          |
+| AnalyzerServer (gRPC) | Nimmt gRPC-Anfragen vom Aggregator entgegen und leitet sie an AnalyzerLogic weiter.                                                                |
 | AnalyzerLogic         | Enthält die zentrale Logik des Analyzers. Erstellt das DTO, welches an den Aggregator gesendet wird.                                               |
 | Fetcher               | Holt Wetterdaten von der jeweiligen externen API. Nutzt Caching und Circuit Breaker, um die Last zu reduzieren und Fehlertoleranz sicherzustellen. |
 | WeatherResultDTO      | Definiert das strukturierte Rückgabeformat für den Aggregator.                                                                                     |
