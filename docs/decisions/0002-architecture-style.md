@@ -5,21 +5,20 @@
 ## Kontext
 
 Das System „Distributed Weather Dashboard“ besteht aus mehreren Aufgabenbereichen:  
-Datenabruf, Analyse und Aggregation. Ziel ist eine skalierbare, transparente und fehlertolerante Lösung.  
+Datenabruf und Aggregation. Ziel ist eine skalierbare, transparente und fehlertolerante Lösung.  
 
 ## Entscheidung
 
 Wir implementieren das System als **serviceorientierte Architektur (SOA)** mit klar getrennten, lose gekoppelten Services:
 - **Aggregator** (REST API, zentrale Koordination)
-- **Analyzer** (gRPC Services, verteilte Analyse)
-- **Fetcher** (Teil des Analyzers, externer API-Zugriff)
+- **Fetcher** (externer API-Zugriff)
 
 Jeder Service läuft in einem eigenen Container und kommuniziert über definierte Schnittstellen.
 
 ## Begründung
 
-- Erlaubt **horizontale Skalierung** (Analyzer können multipliziert werden)
-- Unterstützt **lose Kopplung** und **einfache Erweiterbarkeit** (neue Analyzer = neue Quelle)
+- Erlaubt **horizontale Skalierung** (Fetcher können multipliziert werden)
+- Unterstützt **lose Kopplung** und **einfache Erweiterbarkeit** (neue Fetcher = neue Quelle)
 - Bietet klare Verantwortlichkeiten (Single Responsibility Principle)
 - Unterstützt **Transparenz und Openness** gemäß Zielen verteilter Systeme
 

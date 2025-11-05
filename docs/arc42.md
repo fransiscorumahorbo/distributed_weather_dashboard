@@ -7,15 +7,14 @@
 
 ### 1.1 Problemdefinition und Zielsetzung
 
-Das Projekt **Distributed Weather Dashboard** dient der Entwicklung eines verteilten Systems zur Sammlung, Analyse und Aggregation von Wetterdaten.  
+Das Projekt **Distributed Weather Dashboard** dient der Entwicklung eines verteilten Systems zur Sammlung und Aggregation von Wetterdaten.  
 Ziel ist es, anhand eines realistischen Anwendungsfalls die Prinzipien verteilter Systeme praktisch umzusetzen.
 
 Ziel des Projekts ist es, ein **modular aufgebautes System** zu entwickeln, das:
 
-1. Wetterdaten von öffentlichen REST-APIs abruft,  
-2. diese Daten in unabhängigen Analysekomponenten verarbeitet,  
-3. die Ergebnisse in einem zentralen Aggregator zusammenführt und  
-4. eine Webschnittstelle zur Abfrage der Resultate bereitstellt.
+1. Wetterdaten von öffentlichen REST-APIs abruft,
+2. die Ergebnisse in einem zentralen Aggregator zusammenführt und  
+3. eine Webschnittstelle zur Abfrage der Resultate bereitstellt.
 
 ---
 
@@ -115,7 +114,7 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 |-----------------------------------------------------------|--------------------------------------------------------------|-----------------------------------------------------------------------------------|
 | Nutzer (Frontend / API-Client)                            | Anfrage GET /weather?city=\<city> mit optionalen Parametern  | Aggregierte Wetterdaten (Temperatur, Feuchtigkeit, Quellenangaben) im JSON-Format |
 | Externe Wetter-APIs (Open-Meteo, Bright Sky, Weather API) | –                                                            | Rohdaten zu Wetterparametern für angefragte Stadt (REST-Responses)                |
-| Entwicklungsumgebung (ICC)                                | Containerbereitstellung, Netzwerkressourcen                  | Laufzeitumgebung für verteilte Services (Aggregator, Analyzer)                    |
+| Entwicklungsumgebung (ICC)                                | Containerbereitstellung, Netzwerkressourcen                  | Laufzeitumgebung für verteilte Services (Aggregator, Fetcher)                     |
 
 
 
@@ -127,7 +126,7 @@ Legende:
 - User Device with Internet Connection: Nutzergerät (Browser oder API-Client)
 - ICC Cluster (HAW): Ausführungsumgebung
 - Aggregator Service: Zentraler Koordinator
-- Analyzer Services: Verteilte Analysekomponenten
+- Fetcher Services: Verteilte Adapterkomponenten
 - External Weather APIs: Öffentliche Wetterdatenquellen
 
 ### 3.3 Systemgrenzen
@@ -145,9 +144,9 @@ Jeder Nutzer verfügt standardmäßig über:
 | Persistent Volumes   | 5             |
 
 #### Auswirkungen auf das Systemdesign
-- **Skalierbarkeit:** Die Anzahl parallel lauffähiger Analyzer-Instanzen ist durch die Quoten begrenzt. Tests zur horizontalen Skalierung werden daher im Rahmen von 1 bis 4 Analyzer-Instanzen durchgeführt.  
+- **Skalierbarkeit:** Die Anzahl parallel lauffähiger Fetcher-Instanzen ist durch die Quoten begrenzt. Tests zur horizontalen Skalierung werden daher im Rahmen von 1 bis 4 Fetcher-Instanzen durchgeführt.  
 - **Ressourceneffizienz:** Alle Container werden bewusst leichtgewichtig gehalten (Python-Base-Image, kein persistenter Speicher).  
-- **Requests & Limits:** Jedes Deployment enthält explizite Ressourcenanforderungen, um planbare Performance zu gewährleisten (z.B. **0.2 CPU, 512 MiB RAM** pro Analyzer).
+- **Requests & Limits:** Jedes Deployment enthält explizite Ressourcenanforderungen, um planbare Performance zu gewährleisten (z.B. **0.2 CPU, 512 MiB RAM** pro Fetcher![img.png](img.png)![img_1.png](img_1.png)).
 
 ### 3.4 Externe Schnittstellen
 
@@ -167,7 +166,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ---
 
 ### 4.1 Architekturprinzipien
-- Serviceorientierte Architektur (SOA) mit Aggregator- und Analyzer-Services
+- Serviceorientierte Architektur (SOA) mit Aggregator- und Fetcher-Services
 - Klare Verantwortlichkeitsverteilung (Single Responsibility)
 - Lose Kopplung über gRPC, definierte Schnittstellen über Protobuf
 - Interne Dreischichtenstruktur (API, Logik, Datenzugriff)
@@ -187,7 +186,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 |------------------------------|--------------------------------------------------------------------|
 | **Performance (NFA-01)**     | Asynchrone Kommunikation und gRPC zur Minimierung der Latenz       |
 | **Resilienz (NFA-03)**       | Retry mit exponentiellem Backoff, Circuit Breaker, Partial Results |
-| **Skalierbarkeit (NFA-04)**  | Horizontale Skalierung der Analyzer-Pods                           |
+| **Skalierbarkeit (NFA-04)**  | Horizontale Skalierung der Fetcher-Pods                            |
 | **Cache-Effizienz (NFA-05)** | In-Memory-Caching (TTL 60 s)                                       |
 | **Observability (NFA-06)**   | `request_id`                                                       |
 
@@ -217,37 +216,36 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Bausteine:
 
-| Komponente              | Beschreibung                                                                                                                           |
-|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Aggregator              | Zentrale Koordination: empfängt Nutzeranfragen, verteilt sie an Analyzer, aggregiert Ergebnisse.                                       |
-| Analyzer                | Service zur Datenbeschaffung und Analyse einer spezifischen Wetterquelle. Enthält intern den Fetcher für die externe Datenbeschaffung. |
-| External APIs           | Drittanbieter-Wetterquellen.                                                                                                           |
-| Client (User / Browser) | Nutzer, der über /weather?city=<city> Wetterdaten abruft.                                                                              |
+| Komponente              | Beschreibung                                                                                           |
+|-------------------------|--------------------------------------------------------------------------------------------------------|
+| Aggregator              | Zentrale Koordination: empfängt Nutzeranfragen, verteilt sie an Fetcher, aggregiert Ergebnisse.        |
+| Fetcher                 | Service zur Datenbeschaffung einer spezifischen Wetterquelle und Umwandlung in einheitlichen Datentyp. |
+| External APIs           | Drittanbieter-Wetterquellen.                                                                           |
+| Client (User / Browser) | Nutzer, der über /weather?city=<city> Wetterdaten abruft.                                              |
 
 
-### 5.2 Level 1: Bausteinübersicht (Aggregator + Analyzer)
+### 5.2 Level 1: Bausteinübersicht (Aggregator + Fetcher)
 
 ![Bausteinübersicht](./diagrams/Bausteinsicht_lvl1.png)
 
 #### Bausteine:
 - Aggregator:
 
-| Komponente             | Beschreibung                                                                                       |
-|------------------------|----------------------------------------------------------------------------------------------------|
-| AggregatorAPI (Flask)  | Stellt den REST-Endpunkt /weather?city=<city> bereit und empfängt Benutzeranfragen.                |
-| RequestHandler         | Nimmt eingehende Anfragen entgegen, validiert Parameter und erzeugt eine eindeutige request_id.    |
-| GRPCClientManager      | Sendet parallel gRPC-Anfragen an alle verfügbaren Analyzer-Services und verwaltet deren Antworten. |
-| ResultAggregator       | Kombiniert die Ergebnisse der Analyzer (Durchschnittswerte, Quellenzusammenführung).               |
-| ResponseFormatter      | Formatiert die aggregierten Ergebnisse als JSON-Antwort für den REST-Client.                       |
+| Komponente             | Beschreibung                                                                                      |
+|------------------------|---------------------------------------------------------------------------------------------------|
+| AggregatorAPI (Flask)  | Stellt den REST-Endpunkt /weather?city=<city> bereit und empfängt Benutzeranfragen.               |
+| RequestHandler         | Nimmt eingehende Anfragen entgegen, validiert Parameter und erzeugt eine eindeutige request_id.   |
+| GRPCClientManager      | Sendet parallel gRPC-Anfragen an alle verfügbaren Fetcher-Services und verwaltet deren Antworten. |
+| ResultAggregator       | Kombiniert die Ergebnisse der Fetcher (Durchschnittswerte, Quellenzusammenführung).               |
+| ResponseFormatter      | Formatiert die aggregierten Ergebnisse als JSON-Antwort für den REST-Client.                      |
 
-- Analyzer:
+- Fetcher:
 
-| Komponente            | Beschreibung                                                                                                                                       |
-|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| AnalyzerServer (gRPC) | Nimmt gRPC-Anfragen vom Aggregator entgegen und leitet sie an AnalyzerLogic weiter.                                                                |
-| AnalyzerLogic         | Enthält die zentrale Logik des Analyzers. Erstellt das DTO, welches an den Aggregator gesendet wird.                                               |
-| Fetcher               | Holt Wetterdaten von der jeweiligen externen API. Nutzt Caching und Circuit Breaker, um die Last zu reduzieren und Fehlertoleranz sicherzustellen. |
-| WeatherResultDTO      | Definiert das strukturierte Rückgabeformat für den Aggregator.                                                                                     |
+| Komponente            | Beschreibung                                                                                                                                                                                                                                       |
+|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| FetcherServer (gRPC)  | Nimmt gRPC-Anfragen vom Aggregator entgegen und leitet sie an Adapter weiter.                                                                                                                                                                      |
+| Adapter               | Liest Daten aus externen Wetterquellen und wandelt sie in ein einheitliches Format um. Erstellt das DTO, welches an den Aggregator gesendet wird. Nutzt Caching und Circuit Breaker, um die Last zu reduzieren und Fehlertoleranz sicherzustellen. |
+| WeatherResultDTO      | Definiert das strukturierte Rückgabeformat für den Aggregator.                                                                                                                                                                                     |
 
 
 ### 5.3 Interne Schnittstellen (gRPC-Protobuf)
@@ -265,13 +263,12 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 2. **Anfrageverarbeitung im Aggregator**
    - Der RequestHandler prüft die Parameter und erstellt eine eindeutige request_id.
    - Anschließend übergibt er die Anfrage an den GRPCClientManager.
-3. **Verteilung an Analyzer-Services**
-   - Der GRPCClientManager sendet parallel gRPC-Requests an alle aktiven Analyzer-Instanzen (z. B. Analyzer 1 = Open-Meteo, Analyzer 2 = Bright Sky, Analyzer 3 = WeatherAPI).
-   - Jeder Analyzer verarbeitet die Anfrage unabhängig.
-4. **Verarbeitung im Analyzer**
-   - Der AnalyzerServer empfängt den gRPC-Aufruf ComputeForCity(city) vom Aggregator.
-   - Er leitet diesen an AnalyzerLogic weiter, der die Anfrage domänenspezifisch verarbeitet.
-   - AnalyzerLogic ruft den Fetcher auf, um aktuelle Wetterdaten von der jeweiligen externen API abzurufen.
+3. **Verteilung an Fetcher-Services**
+   - Der GRPCClientManager sendet parallel gRPC-Requests an alle aktiven Fetcher-Instanzen (z. B. Fetcher 1 = Open-Meteo, Fetcher 2 = Bright Sky, Fetcher 3 = WeatherAPI).
+   - Jeder Fetcher verarbeitet die Anfrage unabhängig.
+4. **Datensammlung im Fetcher**
+   - Der FetcherServer empfängt den gRPC-Aufruf ComputeForCity(city) vom Aggregator.
+   - Er leitet diesen an Adapter weiter, der die Anfrage domänenspezifisch verarbeitet und eine externe Anfrage an die Wetter-API sendet.
 5. **Datenbeschaffung und Fehlerbehandlung**
    - Der Fetcher prüft zunächst, ob Daten im Cache vorhanden sind (TTL = 60 Sekunden).
      - Wenn Cache-Hit -> Daten werden direkt zurückgegeben.
@@ -279,10 +276,9 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
    - Bei fehlgeschlagenen Requests greift ein Retry-Mechanismus mit exponentiellem Backoff.
    - Nach fünf aufeinanderfolgenden Fehlern öffnet der Circuit Breaker und blockiert neue Requests für 60 Sekunden.
 6. **Rückgabe der Ergebnisse**
-   - Der Fetcher liefert strukturierte Wetterdaten an den AnalyzerService.
-   - Der AnalyzerService erstellt ein DTO (Data Transfer Object) und sendet es über gRPC an den Aggregator zurück.
+   - Der Adapter wandelt die Rohdaten der APIs in ein einheitliches DTO um und sendet es über den FetcherServer über gRPC an den Aggregator zurück.
 7. **Aggregation und Antwortaufbereitung**
-   - Der GRPCClientManager sammelt alle Analyzer-Ergebnisse.
+   - Der GRPCClientManager sammelt alle Fetcher-Ergebnisse.
    - Der ResultAggregator kombiniert sie.
    - Der ResponseFormatter formatiert das Gesamtergebnis als JSON-Antwort.
 8. **Antwort an den Nutzer**
@@ -290,7 +286,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
    - Jede Antwort enthält:
      - request_id zur Nachverfolgung
      - Wetterdaten (Temperatur, Feuchtigkeit, Quelle)
-     - Zeitstempel und beteiligte Analyzer
+     - Zeitstempel und beteiligte Fetcher
 
 ---
 
@@ -328,7 +324,7 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 | **NFA-01** | **Antwortzeit (Performance)**           | 95 %-Quantil der Antwortzeit (P95) ≤ 2,0 Sekunden Verarbeitung (bis Ergebnis beim Aggregator ankommt) unter moderater Last (10 gleichzeitige Nutzer). |
 | **NFA-02** | **Durchsatz (Throughput)**              | Mindestens 50 Anfragen pro Minute können stabil beantwortet werden, ohne Fehlermeldungen.                                                             |
 | **NFA-03** | **Fehlertoleranz (Resilienz)**          | Bei Ausfall der externen Wetter-API: maximal 3 Wiederholversuche mit exponentiellem Backoff; Circuit Breaker öffnet nach 5 Fehlern für 60 Sekunden.   |
-| **NFA-04** | **Skalierbarkeit (Horizontal Scaling)** | Verdopplung der Analyzer-Instanzen (1 -> 2 -> 4) reduziert die durchschnittliche Verarbeitungszeit um mindestens 20 %.                                |
+| **NFA-04** | **Skalierbarkeit (Horizontal Scaling)** | Verdopplung der Fetcher-Instanzen (1 -> 2 -> 4) reduziert die durchschnittliche Verarbeitungszeit um mindestens 20 %.                                 |
 | **NFA-05** | **Cache-Effizienz**                     | Der Fetcher-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                           |
 | **NFA-06** | **Beobachtbarkeit (Observability)**     | Jede Anfrage besitzt eine eindeutige `request_id`                                                                                                     |
 
@@ -355,7 +351,6 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 | **gRPC**       | Framework für Remote Procedure Calls zwischen Services     |
 | **REST-API**   | Schnittstelle zur Abfrage von Wetterdaten                  |
 | **Aggregator** | Zentraler Service zur Koordination und Ergebnisaggregation |
-| **Analyzer**   | Service zur Berechnung von Wetterstatistiken               |
 | **Fetcher**    | Service zum Abruf externer Wetterdaten                     |
 | **ICC**        | Informatik Compute Cloud (HAW) - Ausführungsumgebung       |
 | **ARC42**      | Standardisierte Architektur-Dokumentationsvorlage          |

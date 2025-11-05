@@ -5,13 +5,13 @@ Datum: 2025-10-24
 ## Kontext
 
 Das System benötigt eine Kommunikationsschicht für:
-- Interne Kommunikation zwischen Aggregator und Analyzer-Services
+- Interne Kommunikation zwischen Aggregator und Fetcher-Services
 - Externe Kommunikation zu öffentlichen Wetter-APIs
 
 Dabei müssen Anforderungen an Effizienz, Typisierung, Skalierbarkeit und Fehlertoleranz erfüllt werden.
 
 ## Entscheidung
-- Intern: Verwendung von gRPC mit Protocol Buffers (proto3) für die Kommunikation zwischen Aggregator und Analyzer.
+- Intern: Verwendung von gRPC mit Protocol Buffers (proto3) für die Kommunikation zwischen Aggregator und Fetcher.
 - Extern: Verwendung von HTTP/REST zur Abfrage der öffentlichen Wetterdaten.
 
 ## Begründung
@@ -25,5 +25,5 @@ Dabei müssen Anforderungen an Effizienz, Typisierung, Skalierbarkeit und Fehler
 
 ## Konsequenzen
 - Es müssen *.proto-Dateien gepflegt und generiert werden.
-- Analyzer benötigen gRPC-Server, Aggregator einen passenden gRPC-Client.
+- Fetcher benötigen gRPC-Server, Aggregator einen passenden gRPC-Client.
 - Zusätzliche Toolchain (grpcio, grpcio-tools) im Buildprozess erforderlich.

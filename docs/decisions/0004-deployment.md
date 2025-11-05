@@ -4,7 +4,7 @@ Datum: 2025-10-24
 
 ## Kontext
 
-Das System besteht aus mehreren unabhängigen Services (Aggregator + z.B. 3 Analyzer).
+Das System besteht aus mehreren unabhängigen Services (Aggregator + z.B. 3 Fetcher).
 Diese müssen verteilt lauffähig, skalierbar und reproduzierbar deploybar sein.
 
 ## Entscheidung
