@@ -221,7 +221,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 |-------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
 | Aggregator              | Zentrale Koordination: empfängt Nutzeranfragen, verteilt sie an Analyzer, aggregiert Ergebnisse.                                       |
 | Analyzer                | Service zur Datenbeschaffung und Analyse einer spezifischen Wetterquelle. Enthält intern den Fetcher für die externe Datenbeschaffung. |
-| External APIs           | Drittanbieter-Wetterquellen.                                      ![img.png](img.png)                                                                     |
+| External APIs           | Drittanbieter-Wetterquellen.                                                                                                           |
 | Client (User / Browser) | Nutzer, der über /weather?city=<city> Wetterdaten abruft.                                                                              |
 
 
