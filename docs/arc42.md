@@ -223,7 +223,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 | Client (User / Browser) | Nutzer, der über /weather?city=<city> Wetterdaten abruft.                                                                          |
 
 
-### 5.2 Level 1: Bausteinübersicht (Aggregator + Fetcher)
+### 5.2 Level 1: Bausteinübersicht (Handler + Aggregator + Fetcher)
 
 ![Bausteinübersicht](./diagrams/Bausteinsicht_lvl1.png)
 
