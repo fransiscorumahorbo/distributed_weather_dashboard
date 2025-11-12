@@ -144,7 +144,7 @@ Jeder Nutzer verfügt standardmäßig über:
 #### Auswirkungen auf das Systemdesign
 - **Skalierbarkeit:** Die Anzahl parallel lauffähiger Fetcher-Instanzen ist durch die Quoten begrenzt. Tests zur horizontalen Skalierung werden daher im Rahmen von 1 bis 4 Fetcher-Instanzen durchgeführt.  
 - **Ressourceneffizienz:** Alle Container werden bewusst leichtgewichtig gehalten (Python-Base-Image, kein persistenter Speicher).  
-- **Requests & Limits:** Jedes Deployment enthält explizite Ressourcenanforderungen, um planbare Performance zu gewährleisten (z.B. **0.2 CPU, 512 MiB RAM** pro Fetcher![img.png](img.png)![img_1.png](img_1.png)).
+- **Requests & Limits:** Jedes Deployment enthält explizite Ressourcenanforderungen, um planbare Performance zu gewährleisten (z.B. **0.2 CPU, 512 MiB RAM** pro Fetcher).
 
 ### 3.4 Externe Schnittstellen
 
