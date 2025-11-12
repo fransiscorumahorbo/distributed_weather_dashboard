@@ -151,7 +151,66 @@ Jeder Nutzer verfügt standardmäßig über:
 
 #### 3.4.1 Nutzer-API (Frontend)
 
+**Zweck:**  
+Stellt den Benutzern bzw. externen Clients eine HTTP/REST-Schnittstelle bereit,  
+über die aktuelle Wetterdaten abgefragt werden können.  
+Diese Schnittstelle wird sowohl vom Webfrontend als auch von Test Clients genutzt.
+
+
+**Schnittstellenübersicht:**
+
+| **HTTP-Methode** | **Endpoint**           | **Beschreibung**                                       | **Request-Parameter**            | **Verwendetes Protokoll** |
+|------------------|------------------------|--------------------------------------------------------|----------------------------------|---------------------------|
+| `GET`            | `/weather?city=<city>` | Liefert aktuelle Wetterdaten für die angegebene Stadt. | `city` – Name der Stadt (String) | HTTPS / REST              |
+
+**Datenaustausch:**  
+- **Request:**  
+  - HTTP `GET`-Anfrage an das System 
+  - Übergabe von Parametern über die URL (Query-Parameter):  
+    - `city` – Name der Stadt *(z. B. „Hamburg“)*   
+
+- **Response:**  
+  - Das System liefert die Antwort im **JSON-Format** mit den angeforderten Wetterdaten.  
+  - Die Antwort enthält: Temperatur, Luftfeuchtigkeit und Niederschlag.  
+  - Beispiel:  
+    ```json
+    {
+      "city": "Hamburg",
+      "timestamp": "2025-11-12T10:00:00Z",
+      "temperature": 17.8,
+      "humidity": 63,
+      "precipitation": 0.4
+    }
+    ```
+
+- **Fehlerfälle:**  
+  - `400 Bad Request` – Ungültige oder fehlende Parameter  
+  - `404 Not Found` – Keine Daten für die angegebene Stadt verfügbar  
+  - `500 Internal Server Error` – Fehler bei der Verarbeitung oder Kommunikation mit externen APIs
+
+
 #### 3.4.2 Externe Wetter-APIs 
+
+**Zweck:**  
+Abruf aktueller und historischer Wetterdaten von externen Quellen.  
+Diese Daten werden über die *Fetcher Services* bezogen.
+
+**Authentifizierung:**  
+API-Key (abhängig vom jeweiligen Anbieter).  
+
+**Schnittstellenübersicht:**
+
+| **API-Anbieter**   | **Basis-URL / Endpoint**                    | **Verwendetes Protokoll** | **Datentyp / Format** | 
+|--------------------|---------------------------------------------|---------------------------|-----------------------|
+| **Open-Meteo API** | `https://api.open-meteo.com/v1/forecast`    | HTTPS / REST              | JSON                  | 
+| **Bright Sky API** | `https://api.brightsky.dev/weather`         | HTTPS / REST              | JSON                  | 
+| **WeatherAPI**     | `http://api.weatherapi.com/v1/current.json` | HTTPS / REST              | JSON                  | 
+
+**Datenaustausch:**  
+- **Request:** 
+  - HTTP GET mit Query-Parametern (`lat`, `lon`, `apikey`, `hours`, etc.)  
+- **Response:** 
+  - JSON-Daten mit aktuellen Wetterdaten.
 
 ---
 
@@ -246,6 +305,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 
 ### 5.3 Interne Schnittstellen (gRPC-Protobuf)
+//TODO
 
 ---
 
