@@ -342,7 +342,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
    - Der GRPCClientManager sendet parallel gRPC-Requests an alle aktiven Fetcher-Instanzen (z. B. Fetcher 1 = Open-Meteo, Fetcher 2 = Bright Sky, Fetcher 3 = WeatherAPI).
    - Jeder Fetcher verarbeitet die Anfrage unabhängig.
 4. **Datensammlung im Fetcher**
-   - Der FetcherServer empfängt den gRPC-Aufruf ComputeForCity(city) vom Aggregator.
+   - Der FetcherServer empfängt den gRPC-Aufruf ComputeForCity(request_id, lat, lon) vom Handler.
    - Er leitet diesen an Adapter weiter, der die Anfrage domänenspezifisch verarbeitet und eine externe Anfrage an die Wetter-API sendet.
 5. **Datenbeschaffung und Fehlerbehandlung**
    - Der Fetcher prüft zunächst, ob Daten im Cache vorhanden sind (TTL = 60 Sekunden).
@@ -364,7 +364,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
    - Die fertige JSON-Antwort wird vom HandlerAPI mit HTTP 200 OK an den Nutzer gesendet.
    - Jede Antwort enthält:
      - request_id zur Nachverfolgung
-     - Wetterdaten (Temperatur, Feuchtigkeit, Quelle)
+     - Wetterdaten (Temperatur, Niederschlag, Feuchtigkeit, Quelle)
      - Zeitstempel und beteiligte Fetcher
 
 ---
