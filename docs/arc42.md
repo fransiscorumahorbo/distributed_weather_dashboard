@@ -107,11 +107,11 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 ### 3.1 Fachlicher Kontext
 
-| Kommunikationspartner                                     | Eingaben an System                                           | Ausgaben vom System                                                               |
-|-----------------------------------------------------------|--------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Nutzer (Frontend / API-Client)                            | Anfrage GET /weather?city=\<city> mit optionalen Parametern  | Aggregierte Wetterdaten (Temperatur, Feuchtigkeit, Quellenangaben) im JSON-Format |
-| Externe Wetter-APIs (Open-Meteo, Bright Sky, Weather API) | –                                                            | Rohdaten zu Wetterparametern für angefragte Stadt (REST-Responses)                |
-| Entwicklungsumgebung (ICC)                                | Containerbereitstellung, Netzwerkressourcen                  | Laufzeitumgebung für verteilte Services (Aggregator, Fetcher)                     |
+| Kommunikationspartner                                     | Eingaben an System                                                           | Ausgaben vom System                                                               |
+|-----------------------------------------------------------|------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Nutzer (Frontend / API-Client)                            | Anfrage GET /weather?city=<city>&country=<country> mit optionalen Parametern | Aggregierte Wetterdaten (Temperatur, Feuchtigkeit, Quellenangaben) im JSON-Format |
+| Externe Wetter-APIs (Open-Meteo, Bright Sky, Weather API) | –                                                                            | Rohdaten zu Wetterparametern für angefragte Stadt (REST-Responses)                |
+| Entwicklungsumgebung (ICC)                                | Containerbereitstellung, Netzwerkressourcen                                  | Laufzeitumgebung für verteilte Services (Aggregator, Fetcher)                     |
 
 
 
@@ -152,7 +152,72 @@ Jeder Nutzer verfügt standardmäßig über:
 
 #### 3.4.1 Nutzer-API (Frontend)
 
+**Zweck:**  
+Stellt den Benutzern bzw. externen Clients eine HTTP/REST-Schnittstelle bereit,  
+über die aktuelle Wetterdaten abgefragt werden können.  
+Diese Schnittstelle wird sowohl vom Webfrontend als auch von Test Clients genutzt.
+
+
+**Schnittstellenübersicht:**
+
+| **HTTP-Methode** | **Endpoint**                             | **Beschreibung**                                       | **Request-Parameter**                                        | **Verwendetes Protokoll** |
+|------------------|------------------------------------------|--------------------------------------------------------|--------------------------------------------------------------|---------------------------|
+| `GET`            | `/`                                      | Liefert die Homepage.                                  | /                                                            | HTTP / 1.1                |
+| `GET`            | `/weather?city=<city>&country=<country>` | Liefert aktuelle Wetterdaten für die angegebene Stadt. | `city` – Name der Stadt (String) `country` - Name des Landes | HTTP / 1.1                |
+
+**Datenaustausch:**  
+- **Request:**  
+  - HTTP `GET`-Anfrage an das System 
+  - Übergabe von Parametern über die URL (Query-Parameter):  
+    - `city` – Name der Stadt *(z. B. "Hamburg“)*  
+    - `country` - Name des Landes *(z. B. "Germany)*
+
+- **Response:**  
+  - Das System liefert die Antwort im **JSON-Format** mit den angeforderten Wetterdaten.  
+  - Die Antwort enthält: Temperatur, Luftfeuchtigkeit und Niederschlag.  
+  - Beispiel:  
+    ```json
+    {
+      "city": "Hamburg",
+      "country": "Germany",
+      "timestamp": "2025-11-12T00:00",
+      "localdate": "2025-11-12T06:00",
+      "time": ["2025-11-12T00:00", "2025-11-12T01:00", "2025-11-12T02:00", ...],
+      "partial" : ["yes", "no"],
+      "temperature": [5, 6, 7, 7, ...],
+      "humidity": [5, 6, 7, 7, ...],
+      "precipitation": [5, 6, 7, 7, ...]
+    }
+    ```
+
+- **Fehlerfälle:**  
+  - `400 Bad Request` – Ungültige oder fehlende Parameter  
+  - `404 Not Found` – Keine Daten für die angegebene Stadt verfügbar  
+  - `500 Internal Server Error` – Fehler bei der Verarbeitung oder Kommunikation mit externen APIs
+
+
 #### 3.4.2 Externe Wetter-APIs 
+
+**Zweck:**  
+Abruf aktueller und historischer Wetterdaten von externen Quellen.  
+Diese Daten werden über die *Fetcher Services* bezogen.
+
+**Authentifizierung:**  
+API-Key (abhängig vom jeweiligen Anbieter).  
+
+**Schnittstellenübersicht:**
+
+| **API-Anbieter**                                          | **Basis-URL / Endpoint**                 | **Verwendetes Protokoll** | **Datentyp / Format** | 
+|-----------------------------------------------------------|------------------------------------------|---------------------------|-----------------------|
+| [Open-Meteo API](external-weather-APIs.md#open-meteo-api) | `https://api.open-meteo.com/v1/forecast` | HTTPS / 1.1               | JSON                  | 
+| [Bright Sky API](external-weather-APIs.md#bright-sky-api) | `https://api.brightsky.dev/weather`      | HTTPS / 1.1               | JSON                  | 
+| [WeatherAPI](external-weather-APIs.md#weatherapi)         | `https://api.weatherapi.com/v1/forecast` | HTTP / 1.1                | JSON                  | 
+
+**Datenaustausch:**  
+- **Request:** 
+  - HTTP GET mit Query-Parametern (`lat`, `lon`, `apikey`, `hours`, etc.)  
+- **Response:** 
+  - JSON-Daten mit aktuellen Wetterdaten.
 
 ---
 
@@ -224,13 +289,12 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Bausteine:
 
-| Komponente              | Beschreibung                                                                                                                       |
-|-------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| Handler                 | Zentrale Koordination: empfängt Nutzeranfragen, verteilt sie an Fetcher und sendet Daten für Aggregation weiter an den Aggregator. |
-| Aggregator              | Service zur Aggregation der Wetterdaten von verschiedenen Fetchern.                                                                |
-| Fetcher                 | Service zur Datenbeschaffung einer spezifischen Wetterquelle und Umwandlung in einheitlichen Datentyp.                             |
-| External APIs           | Drittanbieter-Wetterquellen.                                                                                                       |
-| Client (User / Browser) | Nutzer, der über /weather?city=<city> Wetterdaten abruft.                                                                          |
+| Komponente              | Beschreibung                                                                                           |
+|-------------------------|--------------------------------------------------------------------------------------------------------|
+| Aggregator              | Zentrale Koordination: empfängt Nutzeranfragen, verteilt sie an Fetcher, aggregiert Ergebnisse.        |
+| Fetcher                 | Service zur Datenbeschaffung einer spezifischen Wetterquelle und Umwandlung in einheitlichen Datentyp. |
+| External APIs           | Drittanbieter-Wetterquellen.                                                                           |
+| Client (User / Browser) | Nutzer, der über /weather?city=<city>&country=<country> Wetterdaten abruft.                            |
 
 
 ### 5.2 Level 1: Bausteinübersicht (Handler + Aggregator + Fetcher)
@@ -249,10 +313,13 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 - Aggregator:
 
-| Komponente        | Beschreibung                                                                                      |
-|-------------------|---------------------------------------------------------------------------------------------------|
-| AggregatorServer  | Nimmt gRPC-Anfragen vom Handler entgegen und leitet sie an ResultAggregator weiter.               |
-| ResultAggregator  | Kombiniert die Ergebnisse der Fetcher (Durchschnittswerte, Quellenzusammenführung).               |
+| Komponente             | Beschreibung                                                                                      |
+|------------------------|---------------------------------------------------------------------------------------------------|
+| AggregatorAPI (Flask)  | Stellt den REST-Endpunkt /weather?city=<city>&country=<country> bereit und empfängt Benutzeranfragen.               |
+| RequestHandler         | Nimmt eingehende Anfragen entgegen, validiert Parameter und erzeugt eine eindeutige request_id.   |
+| GRPCClientManager      | Sendet parallel gRPC-Anfragen an alle verfügbaren Fetcher-Services und verwaltet deren Antworten. |
+| ResultAggregator       | Kombiniert die Ergebnisse der Fetcher (Durchschnittswerte, Quellenzusammenführung).               |
+| ResponseFormatter      | Formatiert die aggregierten Ergebnisse als JSON-Antwort für den REST-Client.                      |
 
 - Fetcher:
 
@@ -264,6 +331,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 
 ### 5.3 Interne Schnittstellen (gRPC-Protobuf)
+//TODO
 
 ---
 
@@ -273,9 +341,9 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Beschreibung am Beispiel eines externen API-Aufrufs:
 1. **Anfrageeingang**
-   - Nutzer (oder externer Client) sendet eine HTTP-GET-Anfrage an den Handler-Endpunkt: GET /weather?city=Hamburg
-   - Die Anfrage wird vom HandlerAPI (Flask) entgegengenommen.
-2. **Anfrageverarbeitung im Handler**
+   - Nutzer (oder externer Client) sendet eine HTTP-GET-Anfrage an den Aggregator-Endpunkt: GET /weather?city=<city>&country=<country>
+   - Die Anfrage wird vom AggregatorAPI (Flask) entgegengenommen.
+2. **Anfrageverarbeitung im Aggregator**
    - Der RequestHandler prüft die Parameter und erstellt eine eindeutige request_id.
    - Anschließend übergibt er die Anfrage an den GRPCClientManager.
 3. **Verteilung an Fetcher-Services**
@@ -336,7 +404,7 @@ Die wichtigsten Architekturentscheidungen werden im Ordner
 ## 10. Qualitätsanforderungen
 
 Die Qualitätssicherung des Systems *Distributed Weather Dashboard* erfolgt anhand messbarer nicht-funktionaler Anforderungen (NFA).  
-Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `/weather?city=<city>` bezogen.  
+Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `/weather?city=<city>&country=<country>` bezogen.  
 
 | ID         | Qualitätsziel                           | Beschreibung / Zielwert                                                                                                                             |
 |------------|-----------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
