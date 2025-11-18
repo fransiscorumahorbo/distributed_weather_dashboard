@@ -273,14 +273,6 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ---
 
-### 4.6 Begründung der Strategien
-- Die serviceorientierte Struktur unterstützt die Skalierbarkeit und Offenheit des Systems,  
-- die ICC-Cloud erzwingt Containerisierung,  
-- gRPC wurde gewählt, um die Latenz in der internen Kommunikation gering zu halten,  
-- und Caching verbessert den Durchsatz bei mehrfachen Anfragen derselben Stadt.
-
----
-
 ## 5. Bausteinsicht
 
 ### 5.1 Level 0: Systemübersicht
