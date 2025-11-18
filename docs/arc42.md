@@ -168,10 +168,20 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 - Klare Verantwortlichkeitsverteilung (Single Responsibility)
 - Lose Kopplung über gRPC, definierte Schnittstellen über Protobuf
 - Interne Dreischichtenstruktur (API, Logik, Datenzugriff)
+- Load Balancing und horizontale Skalierung der Fetcher-Services mit Kubernetes
 
 ---
 
-### 4.2 Technologieentscheidungen
+### 4.2 Supporting Patterns
+| Muster                          | Beschreibung                                                                          |
+|---------------------------------|---------------------------------------------------------------------------------------|
+| **Adapter Pattern**             | Fetcher implementiert einen Adapter für jede spezifische Wetter-API.                  |
+| **Circuit Breaker Pattern**     | Erhöht Resilienz: Retry & Backoff, Verhindern von Überlastung externer APIs (NFA-03). |
+| **Caching Pattern (TTL Cache)** | Reduziert API-Last, erhöht Antwortzeiten, erfüllt NFA-05 (≥70 % Cache-Hit-Rate).      |
+
+---
+
+### 4.3 Technologieentscheidungen
 - **Sprache:** Python 3.12 (breite Bibliotheksunterstützung, gRPC/Flask)
 - **Kommunikation:** REST (extern), gRPC (intern)
 - **Deployment:** Docker + Kubernetes (ICC)
@@ -179,7 +189,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ---
 
-### 4.3 Qualitätsstrategien
+### 4.4 Qualitätsstrategien
 | Qualitätsziel                | Strategischer Ansatz                                               |
 |------------------------------|--------------------------------------------------------------------|
 | **Performance (NFA-01)**     | Asynchrone Kommunikation und gRPC zur Minimierung der Latenz       |
@@ -191,14 +201,14 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 - Für weitere Details siehe Kap. 10 (Qualitätsanforderungen).
 ---
 
-### 4.4 Organisationsstrategien
+### 4.5 Organisationsstrategien
 - Iterativ-inkrementelles Vorgehen mit wöchentlichen Sprints  
 - Architekturentscheidungen dokumentiert als ADRs  
 - „Living Documentation“ in Markdown (ARC42-Struktur)  
 
 ---
 
-### 4.5 Begründung der Strategien
+### 4.6 Begründung der Strategien
 - Die serviceorientierte Struktur unterstützt die Skalierbarkeit und Offenheit des Systems,  
 - die ICC-Cloud erzwingt Containerisierung,  
 - gRPC wurde gewählt, um die Latenz in der internen Kommunikation gering zu halten,  
