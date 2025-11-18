@@ -180,7 +180,9 @@ Diese Schnittstelle wird sowohl vom Webfrontend als auch von Test Clients genutz
       "city": "Hamburg",
       "country": "Germany",
       "timestamp": "2025-11-12T00:00",
+      "localdate": "2025-11-12T06:00",
       "time": ["2025-11-12T00:00", "2025-11-12T01:00", "2025-11-12T02:00", ...],
+      "partial" : ["yes", "no"],
       "temperature": [5, 6, 7, 7, ...],
       "humidity": [5, 6, 7, 7, ...],
       "precipitation": [5, 6, 7, 7, ...]
@@ -204,11 +206,11 @@ API-Key (abhängig vom jeweiligen Anbieter).
 
 **Schnittstellenübersicht:**
 
-| **API-Anbieter**   | **Basis-URL / Endpoint**                    | **Verwendetes Protokoll** | **Datentyp / Format** | 
-|--------------------|---------------------------------------------|---------------------------|-----------------------|
-| **Open-Meteo API** | `https://api.open-meteo.com/v1/forecast`    | HTTPS / 1.1               | JSON                  | 
-| **Bright Sky API** | `https://api.brightsky.dev/weather`         | HTTPS / 1.1               | JSON                  | 
-| **WeatherAPI**     | `http://api.weatherapi.com/v1/current.json` | HTTP / 1.1                | JSON                  | 
+| **API-Anbieter**                                          | **Basis-URL / Endpoint**                 | **Verwendetes Protokoll** | **Datentyp / Format** | 
+|-----------------------------------------------------------|------------------------------------------|---------------------------|-----------------------|
+| [Open-Meteo API](external-weather-APIs.md#open-meteo-api) | `https://api.open-meteo.com/v1/forecast` | HTTPS / 1.1               | JSON                  | 
+| [Bright Sky API](external-weather-APIs.md#bright-sky-api) | `https://api.brightsky.dev/weather`      | HTTPS / 1.1               | JSON                  | 
+| [WeatherAPI](external-weather-APIs.md#weatherapi)         | `https://api.weatherapi.com/v1/forecast` | HTTP / 1.1                | JSON                  | 
 
 **Datenaustausch:**  
 - **Request:** 
