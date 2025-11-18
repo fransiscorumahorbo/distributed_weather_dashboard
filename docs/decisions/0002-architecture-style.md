@@ -5,7 +5,7 @@
 ## Kontext
 
 Das System „Distributed Weather Dashboard“ besteht aus mehreren Aufgabenbereichen:  
-Datenabruf und Aggregation. Ziel ist eine skalierbare, transparente und fehlertolerante Lösung.  
+Request-Handling, Datenabruf und Aggregation. Ziel ist eine skalierbare, transparente und fehlertolerante Lösung.  
 
 ## Entscheidung
 

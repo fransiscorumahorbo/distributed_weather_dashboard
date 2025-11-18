@@ -5,13 +5,13 @@ Datum: 2025-10-24
 ## Kontext
 
 Das System benötigt eine Kommunikationsschicht für:
-- Interne Kommunikation zwischen Aggregator und Fetcher-Services
+- Interne Kommunikation zwischen Handler und Fetcher-/Aggregator-Services
 - Externe Kommunikation zu öffentlichen Wetter-APIs
 
 Dabei müssen Anforderungen an Effizienz, Typisierung, Skalierbarkeit und Fehlertoleranz erfüllt werden.
 
 ## Entscheidung
-- Intern: Verwendung von gRPC mit Protocol Buffers (proto3) für die Kommunikation zwischen Aggregator und Fetcher.
+- Intern: Verwendung von gRPC mit Protocol Buffers (proto3) für die Kommunikation zwischen Handler und Fetcher/Aggregator.
 - Extern: Verwendung von HTTP/REST zur Abfrage der öffentlichen Wetterdaten.
 
 ## Begründung
