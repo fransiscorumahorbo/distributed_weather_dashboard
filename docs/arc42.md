@@ -109,9 +109,9 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 | Kommunikationspartner                                     | Eingaben an System                                                           | Ausgaben vom System                                                               |
 |-----------------------------------------------------------|------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
-| Nutzer (Frontend / API-Client)                            | Anfrage GET /weather?city=<city>&country=<country> mit optionalen Parametern | Aggregierte Wetterdaten (Temperatur, Feuchtigkeit, Quellenangaben) im JSON-Format |
+| Nutzer (Frontend / API-Client)                            | Anfrage GET /weather?city=<city>&country=<country>                           | Aggregierte Wetterdaten (Temperatur, Niederschlag, Feuchtigkeit, Quellenangaben) im JSON-Format |
 | Externe Wetter-APIs (Open-Meteo, Bright Sky, Weather API) | –                                                                            | Rohdaten zu Wetterparametern für angefragte Stadt (REST-Responses)                |
-| Entwicklungsumgebung (ICC)                                | Containerbereitstellung, Netzwerkressourcen                                  | Laufzeitumgebung für verteilte Services (Aggregator, Fetcher)                     |
+| Entwicklungsumgebung (ICC)                                | Containerbereitstellung, Netzwerkressourcen                                  | Laufzeitumgebung für verteilte Services (Handler, Aggregator, Fetcher)                     |
 
 
 
