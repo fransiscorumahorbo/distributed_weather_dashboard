@@ -2,82 +2,68 @@
 
 ---
 
-### Use Case 1: Wetterdaten einer Stadt suchen und anzeigen
+## Use Case 1: Tages- und Verlaufsdaten anzeigen
+
 **Akteur:** Nutzer  
-**Ziel:** Der Nutzer möchte Wetterdaten für eine ausgewählte Stadt abrufen.  
-**Auslöser:** Der Nutzer gibt eine Stadt im Suchfeld des Dashboards ein.  
-**Vorbedingungen:**  
-- Die Anwendung ist geöffnet und mit dem Internet verbunden.  
-- Die externe Wetter-API ist erreichbar.  
-**Nachbedingungen:**  
-- Das Dashboard zeigt die aktuellen Wetterdaten der ausgewählten Stadt an.  
+**Ziel:** Der Nutzer möchte die Wetterentwicklung für die ausgewählte Stadt über den Tagesverlauf sehen.  
+**Auslöser:** Der Nutzer wählt eine Stadt über die Vorschlagsliste aus und sendet die Anfrage ab.  
 
-**Erfolgsszenario:**  
-1. Der Nutzer gibt den Namen einer Stadt in das Suchfeld ein.  
-2. Das System sendet die Suchanfrage an den zentralen Aggregator-Service.  
-3. Der Aggregator-Service ruft über den Fetcher-Service die Wetterdaten von der externen API ab.  
-4. Die Daten werden analysiert und an das Frontend übermittelt.  
-5. Das Dashboard zeigt die aktuellen Werte (Temperatur, Wind, Luftfeuchtigkeit etc.) an.  
+### Vorbedingungen
+- Das System verfügt über gültige Wetterdaten für einen Tag.
+- Die Anwendung ist geöffnet und der Nutzer hat Zugriff auf das Internet.
+- Der Nutzer hat eine Stadt ausgewählt.
 
-**Abgedeckte User Stories:** US-01, US-03, US-04
+### Nachbedingungen
+- Das Dashboard zeigt die Wetterwerte für alle 24 Stunden des lokalen Tages an.
+
+### Erfolgsszenario
+1. Der Nutzer gibt eine Stadt in das Suchfeld ein.
+2. Das System schlägt auswählbare Städte vor.
+3. Der Nutzer wählt eine Stadt aus und sendet die Anfrage ab.
+4. Das System bestimmt die lokale Zeitzone der angefragten Stadt.
+5. Das System ruft die Tages-Wetterdaten von drei externen Wetterquellen ab.
+6. Das System aggregiert die stündlichen Daten für Temperatur, Niederschlag und Luftfeuchtigkeit.
+7. Das Dashboard zeigt eine Tabelle von 00:00 bis 23:00 Uhr mit den aggregierten Messwerten an.
+
+### Erweiterungsfälle
+- **UC1-E1: Zeitzone kann nicht bestimmt werden**
+  - 4a. Das System nutzt UTC als Fallback.
+  - 4b. Das Dashboard gibt den Hinweis: „Local time unavailable - showing UTC values“.
+
+- **UC1-E2: Nutzer wählt ungültige oder nicht gefundene Stadt**
+  - 2a. Absende-Button ist ausgegraut.
+  - 2b. Nutzer muss eine Stadt aus den Vorschlägen wählen.
+
+- **UC1-E3: Teil-Ausfall externer Wetterquellen**
+  - 7a. System zeigt die verfügbaren Daten an.
+  - 7b. Zusatzhinweis: „Partial result“.
+
+### Abgedeckte User Stories
+US-01, US-02, US-03, US-04
 
 ---
 
-### Use Case 2: Tages- und Verlaufsdaten anzeigen
+## Use Case 2: Zeitformat umschalten
+
 **Akteur:** Nutzer  
-**Ziel:** Der Nutzer möchte die Wetterdaten über den Tag und die letzten Stunden betrachten.  
-**Auslöser:** Der Nutzer öffnet das Dashboard oder hat nach einer Stadt gesucht (Use Case 1/2).  
-**Vorbedingungen:**  
-- Das System hat aktuelle und historische Wetterdaten im Cache oder aus der API verfügbar.  
-**Nachbedingungen:**  
-- Das Dashboard zeigt die zeitliche Entwicklung der Messwerte als Diagramm oder Liste an.  
+**Ziel:** Der Nutzer möchte das Zeitformat der Wettertabelle zwischen 24-Stunden-Anzeige und AM/PM-Anzeige wechseln.  
+**Auslöser:** Der Nutzer klickt auf den Format-Umschalter im Dashboard.
 
-**Erfolgsszenario:**  
-1. Der Nutzer öffnet das *Distributed Weather Dashboard* oder sucht nach einer Stadt.  
-2. Das System ermittelt den relevanten Zeitraum (z. B. letzte 6 Stunden oder aktueller Tag).  
-3. Das System ruft die entsprechenden Daten aus Cache oder API ab.  
-4. Die Analyzer-Services berechnen Durchschnittswerte.  
-5. Das Dashboard zeigt den Verlauf als Diagramm (Temperatur, Niederschlag, Luftfeuchtigkeit).  
+### Vorbedingungen
+- Das Dashboard zeigt bereits Wetterdaten einer ausgewählten Stadt (Use Case 1).
+- Die Tabelle enthält stündliche Werte für einen lokalen Tag.
 
-**Abgedeckte User Stories:** US-02, US-04
+### Nachbedingungen
+- Die Tabelle wird im gewünschten Zeitformat (24h oder AM/PM) angezeigt.
+- Alle Spaltenüberschriften und Zeitangaben sind konsistent umformatiert.
 
----
+### Erfolgsszenario
+1. Der Nutzer befindet sich auf der Ergebnissseite der Wetterabfrage.
+2. Der Nutzer erkennt den Format-Umschalter (AM/PM <-> 24h).
+3. Der Nutzer klickt auf den Umschalter.
+4. Das System wandelt alle Zeitspalten in das alternative Format um.
+5. Das Dashboard aktualisiert die Tabelle und zeigt die Werte im gewählten Format an.
+6. Der Nutzer kann jederzeit wieder zurück zum ursprünglichen Format wechseln.
 
-### Use Case 3: Neue Wetterdatenquellen hinzufügen
-**Akteur:** Entwickler  
-**Ziel:** Der Entwickler möchte eine neue Datenquelle (API) hinzufügen oder eine bestehende austauschen.  
-**Auslöser:** Eine neue Datenquelle soll integriert oder eine alte ersetzt werden.  
-**Vorbedingungen:**   
-- Die neue API stellt eine kompatible REST-Schnittstelle bereit.  
-**Nachbedingungen:**  
-- Das System kann Daten aus der neuen Quellen abrufen.  
-
-**Erfolgsszenario:**  
-1. Der Entwickler fügt die neue API-URL und Zugangsdaten in die Konfiguration ein.  
-2. Das System prüft die Erreichbarkeit und Authentifizierung der neuen Quelle.  
-3. Der Fetcher-Service ruft Daten von der neuen Quelle ab.  
-4. Der Analyzer-Service verarbeitet die Daten im bestehenden Analyse-Workflow.  
-5. Das System aktualisiert das Dashboard mit Daten aus der neuen Quelle.  
-
-**Abgedeckte User Stories:** US-06
-
----
-
-### Use Case 4: Testdaten einspeisen und Datenverarbeitung prüfen
-**Akteur:** Entwickler  
-**Ziel:** Der Entwickler möchte die Systemlogik mit Testdaten überprüfen, ohne auf externe APIs angewiesen zu sein.  
-**Auslöser:** Der Entwickler startet den Testmodus oder ein Testskript.  
-**Vorbedingungen:**  
-- Lokale Entwicklungsumgebung ist eingerichtet.  
-- Testdaten im passenden Format liegen vor.  
-**Nachbedingungen:**  
-- Die Testdaten werden verarbeitet, analysiert und im Dashboard angezeigt.  
-
-**Erfolgsszenario:**  
-1. Der Entwickler startet das System im Testmodus.  
-2. Das System lädt Testdaten aus einer lokalen Datei oder einem Mock-Service.  
-3. Analyzer-Services verarbeiten die Daten und erzeugen Ergebnisse.  
-4. Der Aggregator-Service sammelt die Ergebnisse.  
-5. Das Dashboard zeigt die Testdaten an, als wären es reale Werte.  
-
-**Abgedeckte User Stories:** US-07
+### Abgedeckte User Stories
+US-05 
