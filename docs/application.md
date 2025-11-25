@@ -160,7 +160,59 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ![Bausteinsicht](./diagrams/bausteinsicht.png)
 
+### Legende
+
+#### Level 0:
+
+| Baustein       | Beschreibung                                                   |
+|----------------|----------------------------------------------------------------|
+| **View**       | Layer 1, Web-Oberfläche zur Suche und Anzeige der Wetterdaten  |
+| **Controller** | Layer 2, Koordination der Anfragen und Kommunikation           |
+| **Model**      | Layer 3, Datenbeschaffung und -aggregation                     |
+
+#### Level 1:
+
+| Baustein           | Beschreibung                                                                                                                                                                 |
+|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **RequestHandler** | Nimmt Anfragen der GUI entgegen, bereitet sie mit weiteren Informationen auf (RequestID, Timezone, Lat, Lon) und orchestriert die Kommunikation mit Fetchern und Aggregator. |
+| **Fetcher**        | Ruft Wetterdaten von einer spezifischen externen API ab und wandelt sie in ein einheitliches Datenobjekt um.                                                                 |
+| **Aggregator**     | Aggregiert die Roh-Wetterdaten der Fetcher .                                                                                                                                 |
+
+#### Level 2:
+
+| Baustein             | Beschreibung                                                                                                                                                                                                            |
+|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **FetcherServer**    | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                               |
+| **Cache**            | Speichert temporär Wetterdaten pro Fetcher zur Reduzierung der API-Last.                                                                                                                                                |
+| **Adapter**          | Implementiert die spezifische Logik zur Kommunikation mit den externen APIs. Nutzt die Informationen des Requests, um mit den externen APIs zu kommunizieren und wandelt die Responses in einheitliche Datenobjekte um. |
+| **CircuitBreaker**   | Schutzschicht zwischen Adapter und externer API. Überwacht die Fehlerraten der API-Anfragen und steuert den Zugriff auf die externen APIs basierend auf dem aktuellen Zustand (geschlossen/offen).                      |
+
 ## 6. Laufzeitsicht
+
+### Aktivitätsdiagramme
+
+#### View
+![Aktivitätsdiagramm View](./diagrams/runtime/activity_view.png)
+
+#### Controller
+![Aktivitätsdiagramm Controller](./diagrams/runtime/activity_controller.png)
+
+#### Model
+![Aktivitätsdiagramm Fetcher](./diagrams/runtime/activity_model1.png) <br>
+![Aktivitätsdiagramm Aggregator](./diagrams/runtime/activity_model2.png)
+
+### Sequenzdiagramme
+
+#### View
+![Sequenzdiagramm View](./diagrams/runtime/runtime_view.png)
+
+#### Controller
+![Sequenzdiagramm Controller](./diagrams/runtime/runtime_controller.png)
+
+#### Model
+![Sequenzdiagramm Model Fetcher extern](./diagrams/runtime/runtime_model.png) <br>
+![Sequenzdiagramm Model Fetcher intern](./diagrams/runtime/runtime_model1.png) <br>
+![Sequenzdiagramm Model Aggregator](./diagrams/runtime/runtime_model2.png)
 
 
 
@@ -201,7 +253,7 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 |------------|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **NFA-01** | **Antwortzeit (Performance)**           | 95 %-Quantil der Antwortzeit (P95) ≤ 2,0 Sekunden Verarbeitung (von Eingang des HTTP-Request bis vor Absendung des HTTP-Responses) unter moderater Last (10 gleichzeitige Nutzer). |
 | **NFA-02** | **Durchsatz (Throughput)**              | Mindestens 50 Anfragen pro Minute können stabil beantwortet werden, ohne Fehlermeldungen.                                                                                          |
-| **NFA-03** | **Fehlertoleranz (Resilienz)**          | Bei Ausfall der externen Wetter-API: maximal 3 Wiederholversuche mit exponentiellem Backoff; Circuit Breaker öffnet nach 5 Fehlern für 60 Sekunden.                                |
+| **NFA-03** | **Fehlertoleranz (Resilienz)**          | Bei Ausfall der externen Wetter-API: maximal 3 Wiederholversuche mit exponentiellem Backoff; Circuit Breaker öffnet danach für 60 Sekunden.                                        |
 | **NFA-04** | **Skalierbarkeit (Horizontal Scaling)** | Verdopplung der Fetcher-Instanzen (1 -> 2 -> 4) reduziert die durchschnittliche Verarbeitungszeit um mindestens 20 %.                                                              |
 | **NFA-05** | **Cache-Effizienz**                     | Der Fetcher-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                                                        |
 
