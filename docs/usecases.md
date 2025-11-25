@@ -9,7 +9,7 @@
 **Auslöser:** Der Nutzer wählt eine Stadt über die Vorschlagsliste aus und sendet die Anfrage ab.  
 
 ### Vorbedingungen
-- Das System verfügt über gültige Wetterdaten für einen Tag.
+- Das System verfügt über den Zugang zu externen Wetter-APIs (inkl. API-Keys).
 - Die Anwendung ist geöffnet und der Nutzer hat Zugriff auf das Internet.
 - Der Nutzer hat eine Stadt ausgewählt.
 
