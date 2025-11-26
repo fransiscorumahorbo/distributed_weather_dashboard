@@ -90,11 +90,26 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 ![Fachlicher Kontext](./diagrams/business_context.png)
 
+| Element                 | Beschreibung                                                                                       |
+|-------------------------|----------------------------------------------------------------------------------------------------|
+| User                    | Fachnutzer, der eine Stadt auswählt und eine Anfrage stellt.                                       |
+| City-Request            | Fachliche Anfrage des Users mit der gewünschten Stadt.                                             |
+| DWD-Application         | Zentrales System, das Anfragen verarbeitet, externe Wetterdaten beschafft und aufbereitet.         |
+| City-Geodaten           | Abgeleitete Orts- bzw. Geokoordinaten, die zur Abfrage externer Quellen dienen.                    |
+| Wettermesswerte         | Wetterdaten (z. B. Temperatur, Niederschlag), die von den externen Wetterquellen geliefert werden. |
+| Aggregierte Wetterdaten | Vom System aufbereitete und aggregierte Wetterdaten, die dem User präsentiert werden.              |
+| Externe Wetterquellen   | Externe Anbieter, die aktuelle Wettermesswerte bereitstellen.                                      |
+
 ### 3.2 Technischer Kontext
 
 ![Technischer Kontext](./diagrams/technical_context.png)
 
-//TODO Legende 
+| Nachbar / Umgebung                   | Typ                         | Beschreibung                                                                                            |
+|--------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------|
+| User Device with Internet Connection | Clientgerät (Browser o. Ä.) | Endgerät des Nutzers, das die Weboberfläche aufruft und HTTP-Anfragen an die Application sendet.        | 
+| Externe Wetter-APIs                  | Externes IT-System          | Drittanbieter-Dienste, von denen die Application aktuelle Wetterdaten abruft.                           | 
+| Python-Interpreter Version 3         | Laufzeitumgebung            | Interpreter, in dem die Application ausgeführt wird und der die Python-Standardbibliothek bereitstellt. | 
+| Docker-Container                     | Ausführungsumgebung         | Infrastruktur, in der der Python-Interpreter und die Application laufen.                                | 
 
 ### 3.3 Systemgrenzen
 
