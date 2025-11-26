@@ -90,11 +90,26 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
 
 ![Fachlicher Kontext](./diagrams/business_context.png)
 
+| Element                 | Beschreibung                                                                                       |
+|-------------------------|----------------------------------------------------------------------------------------------------|
+| User                    | Fachnutzer, der eine Stadt auswählt und eine Anfrage stellt.                                       |
+| City-Request            | Fachliche Anfrage des Users mit der gewünschten Stadt.                                             |
+| DWD-Application         | Zentrales System, das Anfragen verarbeitet, externe Wetterdaten beschafft und aufbereitet.         |
+| City-Geodaten           | Abgeleitete Orts- bzw. Geokoordinaten, die zur Abfrage externer Quellen dienen.                    |
+| Wettermesswerte         | Wetterdaten (z. B. Temperatur, Niederschlag), die von den externen Wetterquellen geliefert werden. |
+| Aggregierte Wetterdaten | Vom System aufbereitete und aggregierte Wetterdaten, die dem User präsentiert werden.              |
+| Externe Wetterquellen   | Externe Anbieter, die aktuelle Wettermesswerte bereitstellen.                                      |
+
 ### 3.2 Technischer Kontext
 
 ![Technischer Kontext](./diagrams/technical_context.png)
 
-//TODO Legende 
+| Nachbar / Umgebung                   | Typ                         | Beschreibung                                                                                            |
+|--------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------|
+| User Device with Internet Connection | Clientgerät (Browser o. Ä.) | Endgerät des Nutzers, das die Weboberfläche aufruft und HTTP-Anfragen an die Application sendet.        | 
+| Externe Wetter-APIs                  | Externes IT-System          | Drittanbieter-Dienste, von denen die Application aktuelle Wetterdaten abruft.                           | 
+| Python-Interpreter Version 3         | Laufzeitumgebung            | Interpreter, in dem die Application ausgeführt wird und der die Python-Standardbibliothek bereitstellt. | 
+| Docker-Container                     | Ausführungsumgebung         | Infrastruktur, in der der Python-Interpreter und die Application laufen.                                | 
 
 ### 3.3 Systemgrenzen
 
@@ -159,6 +174,29 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ## 5. Bausteinsicht
 
 ![Bausteinsicht](./diagrams/bausteinsicht.png)
+
+### Level 0
+| Komponente | Beschreibung                                                                |
+|------------|-----------------------------------------------------------------------------|
+| GUI        | Bietet die Weboberfläche zur Eingabe der Stadt und Anzeige der Wetterdaten. |
+| Controller | Nimmt GUI-Anfragen entgegen und ruft die passenden Model-Funktionen auf.    |
+| Model      | Enthält die Fachlogik zur Beschaffung und Aufbereitung der Wetterdaten.     |
+
+### Level 1
+| Komponente    | Beschreibung                                                                              |
+|---------------|-------------------------------------------------------------------------------------------|
+| HandlerClient | Ist die Controllerschicht, die Fetcher und Aggregator über ihre Schnittstellen ansteuert. |
+| Fetcher       | Holt aktuelle Wetterdaten von den externen Quellen.                                       |
+| Aggregator    | Fasst mehrere Wettermesswerte zu aggregierten Wetterdaten zusammen.                       |
+
+### Level 2
+| Komponente           | Beschreibung                                                                                                  |
+|----------------------|---------------------------------------------------------------------------------------------------------------|
+| Translator (Adapter) | Übersetzt interne Aufrufe in das Protokoll der externen Wetterquellen und in ein einheitliches Format zurück. |
+| CircuitBreaker       | Überwacht die externen Aufrufe und stoptt sie vorübergehend bei zu vielen Fehlern.                            |
+| FetcherServer        | Nimmt Anfragen vom Controller entgegen und leitet sie an Adapter weiter.                                      |
+| Cache                | Speichert Antworten der Wetterdienste, um wiederholte externe Anfragen zu vermeiden.                          |
+
 
 ## 6. Laufzeitsicht
 

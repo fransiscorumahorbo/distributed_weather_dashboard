@@ -1,34 +1,36 @@
-# ADR-0002 - Wahl einer serviceorientierten Architektur (SOA)
+# ADR-0002 – Wahl einer MVC-Architektur
 
-**Datum:** 2025-10-24  
+**Datum:** 2025-11-20  
 
 ## Kontext
 
 Das System „Distributed Weather Dashboard“ besteht aus mehreren Aufgabenbereichen:  
-Request-Handling, Datenabruf und Aggregation. Ziel ist eine skalierbare, transparente und fehlertolerante Lösung.  
+Request-Handling, Datenabruf, Aggregation und Anzeigen einer Weboberfläche. Ziel ist eine skalierbare, transparente und 
+fehlertolerante Lösung.  
 
 ## Entscheidung
 
-Wir implementieren das System als **serviceorientierte Architektur (SOA)** mit klar getrennten, lose gekoppelten Services:
-- **Aggregator** (REST API, zentrale Koordination)
-- **Fetcher** (externer API-Zugriff)
+Wir implementieren das System als **MVC-Architektur** mit klar getrennten Schichten:
+- **Model** (Fachlogik, Datenabruf und Aggregation)
+- **View** (Darstellung der Wetterdaten)
+- **Controller** (Request-Handling und Koordination)
 
-Jeder Service läuft in einem eigenen Container und kommuniziert über definierte Schnittstellen.
+Die Anwendung wird intern entlang dieser drei Schichten strukturiert; die Komponenten werden zusätzlich in 
+**Tiers** aufgeteilt und laufen in eigenen **Docker-Containern**, um ein verteiltes System zu realisieren.
 
 ## Begründung
 
-- Erlaubt **horizontale Skalierung** (Fetcher können multipliziert werden)
-- Unterstützt **lose Kopplung** und **einfache Erweiterbarkeit** (neue Fetcher = neue Quelle)
-- Bietet klare Verantwortlichkeiten (Single Responsibility Principle)
-- Unterstützt **Transparenz und Openness** gemäß Zielen verteilter Systeme
+- Erlaubt **horizontale Skalierung**, da die Tiers containerisiert repliziert werden können (Fetcher).  
+- Unterstützt **lose Kopplung** und **einfache Erweiterbarkeit** durch Trennung von View, Controller und Model.  
+- Bietet klare Verantwortlichkeiten (View = Darstellung, Controller = Request-Handling, Model = Datenabruf/Aggregation).  
+- Unterstützt **Transparenz und Openness** durch eine gut nachvollziehbare Struktur der Aufgabenbereiche.  
 
 ## Alternativen
 
-- **Monolithische Architektur**: einfache Implementierung, aber keine Skalierung und schwierige Wartung.
-- **Microservices mit Event Streaming**: zu komplex für den gegebenen Rahmen; hoher Overhead.
+- **Monolithische Architektur**: einfache Implementierung, aber keine Skalierung und schwierige Wartung.  
+- **Microservices**: zu komplex für den gegebenen Rahmen; hoher Overhead.  
 
 ## Konsequenzen
 
-- Erhöhter Kommunikationsaufwand (RPC)
-- Notwendigkeit einer Orchestrierung (Kubernetes)
-- Bessere Wartbarkeit, einfache Erweiterung, höhere Skalierbarkeit
+- Bedarf eine Middleware für die Kommunikation zwischen Komponenten.
+- Container-Deployment und Orchestrierung (Kubernetes) bleibt erforderlich.  
