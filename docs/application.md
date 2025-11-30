@@ -126,6 +126,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 | Web-App mit GUI                               | MVC als Architekturmuster                                   | GUI (View), Handler (Controller), Fetcher & Aggregator (Model) |
 | Datenbeschaffung von mehreren Wetterquellen   | Adapter Pattern                                             |                                                                |
 | GUI-Anzeige des lokalen Tagesverlaufs (FA-02) | Nutzung von timezonefinder (Python-Bib) für lokale Zeitzone |                                                                |
+| Asynchrone Kommunikation                      | Callback Pattern                                            |                                                                |
 | Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                 |                                                                |
 | Erhöhung der Resilienz (NFA-03)               | Circuit Breaker Pattern                                     |                                                                |
 | Minimierung der Antwortzeit (NFA-01)          | Asynchrone Kommunikation via gRPC                           |                                                                |
@@ -134,11 +135,13 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ---
 
 ### 4.2 Supporting Patterns
-| Muster                          | Beschreibung                                                                          |
-|---------------------------------|---------------------------------------------------------------------------------------|
-| **Adapter Pattern**             | Fetcher implementiert einen Adapter für jede spezifische Wetter-API.                  |
-| **Circuit Breaker Pattern**     | Erhöht Resilienz: Retry & Backoff, Verhindern von Überlastung externer APIs (NFA-03). |
-| **Caching Pattern (TTL Cache)** | Reduziert API-Last, erhöht Antwortzeiten, erfüllt NFA-05 (≥70 % Cache-Hit-Rate).      |
+| Muster                          | Beschreibung                                                                                    |
+|---------------------------------|-------------------------------------------------------------------------------------------------|
+| **Adapter Pattern**             | Fetcher implementiert einen Adapter für jede spezifische Wetter-API.                            |
+| **Circuit Breaker Pattern**     | Erhöht Resilienz: Retry & Backoff, Verhindern von Überlastung externer APIs (NFA-03).           |
+| **Caching Pattern (TTL Cache)** | Reduziert API-Last, erhöht Antwortzeiten, erfüllt NFA-05 (≥70 % Cache-Hit-Rate).                |
+| **Callback Pattern**            | Asynchrone Kommunikation zwischen Komponenten                                                   |
+| **Facade Pattern**              | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den Fetcher-Komponenten |
 
 ---
 
@@ -164,28 +167,24 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Level 0:
 
-| Baustein       | Beschreibung                                                   |
-|----------------|----------------------------------------------------------------|
-| **View**       | Layer 1, Web-Oberfläche zur Suche und Anzeige der Wetterdaten  |
-| **Controller** | Layer 2, Koordination der Anfragen und Kommunikation           |
-| **Model**      | Layer 3, Datenbeschaffung und -aggregation                     |
+| Baustein       | Beschreibung                                                  |
+|----------------|---------------------------------------------------------------|
+| **View**       | Layer 1, Web-Oberfläche zur Suche und Anzeige der Wetterdaten |
+| **Controller** | Layer 2, Koordination der Anfragen und Kommunikation          |
+| **Fetcher**    | Layer 3 (Teil des Models), Datenbeschaffung                   |
+| **Aggregator** | Layer 3 (Teil des Models), Aggregation der Wetterdaten        |
 
 #### Level 1:
 
-| Baustein           | Beschreibung                                                                                                                                                                 |
-|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **RequestHandler** | Nimmt Anfragen der GUI entgegen, bereitet sie mit weiteren Informationen auf (RequestID, Timezone, Lat, Lon) und orchestriert die Kommunikation mit Fetchern und Aggregator. |
-| **Fetcher**        | Ruft Wetterdaten von einer spezifischen externen API ab und wandelt sie in ein einheitliches Datenobjekt um.                                                                 |
-| **Aggregator**     | Aggregiert die Roh-Wetterdaten der Fetcher .                                                                                                                                 |
+| Baustein            | Beschreibung                                                                                                                                                                                                                                                                    |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **RequestHandler**  | Nimmt Anfragen der GUI entgegen, bereitet sie mit weiteren Informationen auf (RequestID, Timezone, Lat, Lon); Ruft über FetcherFacade die Roh-Daten ab und lässt Daten von Aggregator aggregieren; Bietet eine Callback-Schnittstelle für den Aggregator und für die Fassade an |
+| **FetcherFacade**   | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den Fetchern; Verteilt Anfragen asynchron an die verschiedenen Fetcher-Instanzen und erhält die Ergebnisse über eine Callback-Schnittstelle                                                             |
+| **FetcherServer**   | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                                                                                       |
+| **Cache**           | Speichert temporär Wetterdaten pro Fetcher zur Reduzierung der API-Last.                                                                                                                                                                                                        |
+| **Adapter**         | Implementiert die spezifische Logik zur Kommunikation mit den externen APIs. Nutzt die Informationen des Requests, um mit den externen APIs zu kommunizieren und wandelt die Responses in einheitliche Datenobjekte um.                                                         |
+| **CircuitBreaker**  | Schutzschicht zwischen Adapter und externer API. Überwacht die Fehlerraten der API-Anfragen und steuert den Zugriff auf die externen APIs basierend auf dem aktuellen Zustand (geschlossen/offen).                                                                              |
 
-#### Level 2:
-
-| Baustein             | Beschreibung                                                                                                                                                                                                            |
-|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **FetcherServer**    | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                               |
-| **Cache**            | Speichert temporär Wetterdaten pro Fetcher zur Reduzierung der API-Last.                                                                                                                                                |
-| **Adapter**          | Implementiert die spezifische Logik zur Kommunikation mit den externen APIs. Nutzt die Informationen des Requests, um mit den externen APIs zu kommunizieren und wandelt die Responses in einheitliche Datenobjekte um. |
-| **CircuitBreaker**   | Schutzschicht zwischen Adapter und externer API. Überwacht die Fehlerraten der API-Anfragen und steuert den Zugriff auf die externen APIs basierend auf dem aktuellen Zustand (geschlossen/offen).                      |
 
 ## 6. Laufzeitsicht
 
@@ -193,9 +192,6 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### View
 ![Aktivitätsdiagramm View](./diagrams/runtime/activity_view.png)
-
-#### Controller
-![Aktivitätsdiagramm Controller](./diagrams/runtime/activity_controller.png)
 
 #### Model
 ![Aktivitätsdiagramm Fetcher](./diagrams/runtime/activity_model1.png) <br>
@@ -215,9 +211,6 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ![Sequenzdiagramm Model Fetcher intern Case 2](./diagrams/runtime/runtime_model1_case2.png) <br>
 ![Sequenzdiagramm Model Fetcher intern Case 3](./diagrams/runtime/runtime_model1_case3.png) <br>
 ![Sequenzdiagramm Model Aggregator](./diagrams/runtime/runtime_model2.png)
-
-
-
 
 
 ---
