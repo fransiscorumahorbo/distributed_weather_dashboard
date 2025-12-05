@@ -41,12 +41,12 @@ Ziel des Projekts ist es, ein System zu entwickeln, das:
 
 #### 1.4 Use Cases
 
-Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
+Alle Use Cases sind unter [`/docs/usecases.md`](usecases_application.md/) zu finden.
 
 | **Use Case ID** | **Titel**                              | **Link**                                                            |
 |-----------------|----------------------------------------|---------------------------------------------------------------------|
-| UC-01           | Tages- und Verlaufsdaten anzeigen      | [UC-01](./usecases.md#use-case-1-tages--und-verlaufsdaten-anzeigen) |
-| UC-02           | Zeitformat umschalten (AM/PM <-> 24h)  | [UC-02](./usecases.md#use-case-2-zeitformat-umschalten)             |
+| UC-01           | Tages- und Verlaufsdaten anzeigen      | [UC-01](./usecases_application#use-case-1-tages--und-verlaufsdaten-anzeigen) |
+| UC-02           | Zeitformat umschalten (AM/PM <-> 24h)  | [UC-02](./usecases_application#use-case-2-zeitformat-umschalten)             |
 
 ---
 

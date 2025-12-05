@@ -43,14 +43,14 @@ Ziel des Projekts ist es, ein **modular aufgebautes System** zu entwickeln, das:
 
 #### 1.4 Use Cases
 
-Alle Use Cases sind unter [`/docs/usecases.md`](usecases.md/) zu finden.
+Alle Use Cases sind unter [`/docs/usecases.md`](usecases_application.md/) zu finden.
 
 | **Use Case ID** | **Titel**                                         | **Link**                                                                            |
 |-----------------|---------------------------------------------------|-------------------------------------------------------------------------------------|
-| UC-01           | Wetterdaten einer Stadt suchen und anzeigen       | [UC-01](./usecases.md#use-case-1-wetterdaten-einer-stadt-suchen-und-anzeigen)       |
-| UC-02           | Tages- und Verlaufsdaten anzeigen                 | [UC-02](./usecases.md#use-case-2-tages--und-verlaufsdaten-anzeigen)                 |
-| UC-03           | Neue Wetterdatenquellen hinzufügen                | [UC-03](./usecases.md#use-case-3-neue-wetterdatenquellen-hinzufügen)                |
-| UC-04           | Testdaten einspeisen und Datenverarbeitung prüfen | [UC-04](./usecases.md#use-case-4-testdaten-einspeisen-und-datenverarbeitung-prüfen) |
+| UC-01           | Wetterdaten einer Stadt suchen und anzeigen       | [UC-01](./usecases_application#use-case-1-wetterdaten-einer-stadt-suchen-und-anzeigen)       |
+| UC-02           | Tages- und Verlaufsdaten anzeigen                 | [UC-02](./usecases_application#use-case-2-tages--und-verlaufsdaten-anzeigen)                 |
+| UC-03           | Neue Wetterdatenquellen hinzufügen                | [UC-03](./usecases_application#use-case-3-neue-wetterdatenquellen-hinzufügen)                |
+| UC-04           | Testdaten einspeisen und Datenverarbeitung prüfen | [UC-04](./usecases_application#use-case-4-testdaten-einspeisen-und-datenverarbeitung-prüfen) |
 
 ---
 
