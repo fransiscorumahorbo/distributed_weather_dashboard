@@ -88,7 +88,7 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases_application.md/) zu fin
 
 ### 3.1 Fachlicher Kontext
 
-![Fachlicher Kontext](./diagrams/business_context.png)
+![Fachlicher Kontext](diagrams/application/business_context.png)
 
 | Element                 | Beschreibung                                                                                       |
 |-------------------------|----------------------------------------------------------------------------------------------------|
@@ -102,7 +102,7 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases_application.md/) zu fin
 
 ### 3.2 Technischer Kontext
 
-![Technischer Kontext](./diagrams/technical_context.png)
+![Technischer Kontext](diagrams/application/technical_context.png)
 
 | Nachbar / Umgebung                   | Typ                         | Beschreibung                                                                                            |
 |--------------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------|
@@ -176,7 +176,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ## 5. Bausteinsicht
 
-![Bausteinsicht](./diagrams/bausteinsicht.png)
+![Bausteinsicht](diagrams/application/components/bausteinsicht.png)
 
 ### Legende
 
@@ -206,26 +206,26 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ### Aktivitätsdiagramme
 
 #### View
-![Aktivitätsdiagramm View](./diagrams/runtime/activity_view.png)
+![Aktivitätsdiagramm View](diagrams/application/runtime/activity_view.png)
 
 #### Model
-![Aktivitätsdiagramm Fetcher](./diagrams/runtime/activity_model1.png) <br>
-![Aktivitätsdiagramm Aggregator](./diagrams/runtime/activity_model2.png)
+![Aktivitätsdiagramm Fetcher](diagrams/application/runtime/activity_model1.png) <br>
+![Aktivitätsdiagramm Aggregator](diagrams/application/runtime/activity_model2.png)
 
 ### Sequenzdiagramme
 
 #### View
-![Sequenzdiagramm View](./diagrams/runtime/runtime_view.png)
+![Sequenzdiagramm View](diagrams/application/runtime/runtime_view.png)
 
 #### Controller
-![Sequenzdiagramm Controller](./diagrams/runtime/runtime_controller.png)
+![Sequenzdiagramm Controller](diagrams/application/runtime/runtime_controller.png)
 
 #### Model
-![Sequenzdiagramm Model Fetcher extern](./diagrams/runtime/runtime_model1.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 1](./diagrams/runtime/runtime_model1_case1.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 2](./diagrams/runtime/runtime_model1_case2.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 3](./diagrams/runtime/runtime_model1_case3.png) <br>
-![Sequenzdiagramm Model Aggregator](./diagrams/runtime/runtime_model2.png)
+![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_model1.png) <br>
+![Sequenzdiagramm Model Fetcher intern Case 1](diagrams/application/runtime/runtime_model1_case1.png) <br>
+![Sequenzdiagramm Model Fetcher intern Case 2](diagrams/application/runtime/runtime_model1_case2.png) <br>
+![Sequenzdiagramm Model Fetcher intern Case 3](diagrams/application/runtime/runtime_model1_case3.png) <br>
+![Sequenzdiagramm Model Aggregator](diagrams/application/runtime/runtime_model2.png)
 
 
 ---

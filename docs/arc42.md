@@ -117,7 +117,7 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases_application.md/) zu fin
 
 ### 3.2 Technischer Kontext
 
-![Technischer Kontext](./diagrams/technical_context.png)
+![Technischer Kontext](diagrams/application/technical_context.png)
 
 Legende:
 - User Device with Internet Connection: Nutzergerät (Browser oder API-Client)

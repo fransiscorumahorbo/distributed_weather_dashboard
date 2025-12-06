@@ -14,12 +14,12 @@ Die Middleware von **Distributed Weather Dashboard** dient der Kommunikation zwi
 
 ### 1.2 Stakeholder
 
-| **Stakeholder**              | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                       |
-|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Projektteam (Entwickler)** | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren |
-| **Betreuer / Dozent**        | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Nachvollziehbares Projektmanagement nach SE-Methodiken<br>- Präsentierbare, funktionsfähige Demonstration                                       |
-| **Externe API-Provider**     | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                    |
-| **Infrastruktur / HAW ICC**  | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                         |
+| **Stakeholder**              | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                      |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Projektteam (Entwickler)** | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie RPC, Skalierung und Fehlertoleranz praktisch zu implementieren |
+| **Betreuer / Dozent**        | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Nachvollziehbares Projektmanagement nach SE-Methodiken<br>- Präsentierbare, funktionsfähige Demonstration                                      |
+| **Externe API-Provider**     | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                   |
+| **Infrastruktur / HAW ICC**  | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                        |
 
 ---
 
@@ -122,14 +122,15 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                                | Architektonischer Ansatz          | Details                                                                |
-|-----------------------------------------------------|-----------------------------------|------------------------------------------------------------------------|
-| Asynchrone Kommunikation                            | Callback Pattern                  |                                                                        |
-| Minimierung der Antwortzeit (NFA-01)                | Asynchrone Kommunikation via gRPC |                                                                        |
-| Kommunikation mit externen APIs (FA-02)             | Kommunikation via HTTP            |                                                                        |
-| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP            |                                                                        |
-| Nutzung von verschiedenen Kommunikationsprotokollen | Zwei Middlewares, gRPC & REST     | gRPC für Kommunikation zwischen Knoten; REST für externe APIs & Nutzer |
-| Load Balancing & Skalierbarkeit (NFA-04)            | Round-Robin                       |                                                                        |
+| Ziel und Anforderung                                | Architektonischer Ansatz         | Details                                                               |
+|-----------------------------------------------------|----------------------------------|-----------------------------------------------------------------------|
+| Asynchrone Kommunikation                            | Callback Pattern                 |                                                                       |
+| Minimierung der Antwortzeit (NFA-01)                | Asynchrone Kommunikation via RPC |                                                                       |
+| Kommunikation mit externen APIs (FA-02)             | Kommunikation via HTTP           | Synchron                                                              |
+| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP           | Asynchron mit Polling                                                 |
+| Nutzung von verschiedenen Kommunikationsprotokollen | Zwei Middlewares, RPC & HTTP     | RPC für Kommunikation zwischen Knoten; HTTP für externe APIs & Nutzer |
+| Load Balancing & Skalierbarkeit (NFA-04)            | Round-Robin                      |                                                                       |
+| Fehlertoleranz (NFA-03)                             | Retry mit Exponential Backoff    | Circuit Breaker Pattern                                               |
 
 ---
 
@@ -137,7 +138,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 - **Sprache:** Python 3.12
 - **Deployment:** Docker + Kubernetes (ICC)
 - **CI/CD:** GitLab CI mit pytest und flake8
-- **Kommunikation:** gRPC über TCP und HTTP
+- **Kommunikation:** RPC und HTTP
 - 
 ---
 
@@ -150,56 +151,48 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ## 5. Bausteinsicht
 
-![Bausteinsicht](./diagrams/bausteinsicht.png)
+![Bausteinsicht](diagrams/middleware/components/middleware_bausteinsicht.png)
 
 ### Legende
 
-#### Level 0:
-
-| Baustein       | Beschreibung                                                  |
-|----------------|---------------------------------------------------------------|
-| **View**       | Layer 1, Web-Oberfläche zur Suche und Anzeige der Wetterdaten |
-| **Controller** | Layer 2, Koordination der Anfragen und Kommunikation          |
-| **Fetcher**    | Layer 3 (Teil des Models), Datenbeschaffung                   |
-| **Aggregator** | Layer 3 (Teil des Models), Aggregation der Wetterdaten        |
-
 #### Level 1:
 
-| Baustein            | Beschreibung                                                                                                                                                                                                                                                                    |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **RequestHandler**  | Nimmt Anfragen der GUI entgegen, bereitet sie mit weiteren Informationen auf (RequestID, Timezone, Lat, Lon); Ruft über FetcherFacade die Roh-Daten ab und lässt Daten von Aggregator aggregieren; Bietet eine Callback-Schnittstelle für den Aggregator und für die Fassade an |
-| **FetcherFacade**   | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den Fetchern; Verteilt Anfragen asynchron an die verschiedenen Fetcher-Instanzen und erhält die Ergebnisse über eine Callback-Schnittstelle                                                             |
-| **FetcherServer**   | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                                                                                       |
-| **Cache**           | Speichert temporär Wetterdaten pro Fetcher zur Reduzierung der API-Last.                                                                                                                                                                                                        |
-| **Adapter**         | Implementiert die spezifische Logik zur Kommunikation mit den externen APIs. Nutzt die Informationen des Requests, um mit den externen APIs zu kommunizieren und wandelt die Responses in einheitliche Datenobjekte um.                                                         |
-| **CircuitBreaker**  | Schutzschicht zwischen Adapter und externer API. Überwacht die Fehlerraten der API-Anfragen und steuert den Zugriff auf die externen APIs basierend auf dem aktuellen Zustand (geschlossen/offen).                                                                              |
+| Baustein       | Beschreibung                                                                 |
+|----------------|------------------------------------------------------------------------------|
+| **RPC_MW**     | Middleware für die Kommunikation zwischen Knoten im verteilten System.       |
+| **HTTP_MW**    | Middleware für die Kommunikation mit externen APIs und dem Nutzer über HTTP. |
 
 
-## 6. Laufzeitsicht
+#### Level 2:
 
-### Aktivitätsdiagramme
+| Baustein               | Beschreibung                                                                                                                                                 |
+|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **ClientStub**         | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt |
+| **Skeleton**           | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt    |
+| **RpcMessage**         | Datenstruktur zur Repräsentation eines Funktionsaufrufs in der RPC Middleware.                                                                               |
+| **External_API_HTTP**  | Teil der HTTP Middleware, der die Kommunikation mit externen Wetter-APIs übernimmt.                                                                          |
+| **External_User_HTTP** | Teil der HTTP Middleware, der die Kommunikation mit dem Nutzer über HTTP übernimmt.                                                                          |
 
-#### View
-![Aktivitätsdiagramm View](./diagrams/runtime/activity_view.png)
+#### Level 3:
+| Baustein                | Beschreibung                                                                                                                                                                                                                                                                |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **APIClientStub**       | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Erstellt die URL und ruft den CircuitBreaker auf.                                                                                                                                                            |
+| **CircuitBreaker**      | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                                                                                   |
+| **UserServerStub**      | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und schreibt sie in den RequestStatusCache inkl. Status. Sendet ein 202 Accepted zurück und löst das Polling beim User aus. |
+| **UserClientStub**      | Enthält die Logik für das Polling des Nutzers. Fragt den Status der Anfrage über die RequestID ab. Wenn Antwort vorliegt, wird sie an den Nutzer zurückgesendet.                                                                                                            |
+| **RequestStatusCache**  | Cache zur Speicherung des Status von Nutzeranfragen. Ermöglicht asynchrone Kommunikation durch Polling.                                                                                                                                                                     |            
 
-#### Model
-![Aktivitätsdiagramm Fetcher](./diagrams/runtime/activity_model1.png) <br>
-![Aktivitätsdiagramm Aggregator](./diagrams/runtime/activity_model2.png)
 
 ### Sequenzdiagramme
 
-#### View
-![Sequenzdiagramm View](./diagrams/runtime/runtime_view.png)
+#### Kommunikation intern (RPC)
+![Sequenzdiagramm RPC intern](diagrams/middleware/runtime/middleware_rpc_runtime.png)
 
-#### Controller
-![Sequenzdiagramm Controller](./diagrams/runtime/runtime_controller.png)
+#### Kommunikation extern (HTTP) mit Nutzer
+![Sequenzdiagramm User HTTP](diagrams/middleware/runtime/middleware_http_user_runtime.png)
 
-#### Model
-![Sequenzdiagramm Model Fetcher extern](./diagrams/runtime/runtime_model1.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 1](./diagrams/runtime/runtime_model1_case1.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 2](./diagrams/runtime/runtime_model1_case2.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 3](./diagrams/runtime/runtime_model1_case3.png) <br>
-![Sequenzdiagramm Model Aggregator](./diagrams/runtime/runtime_model2.png)
+#### Kommunikation extern (HTTP) mit Wetter-APIs
+![Sequenzdiagramm Weather API HTTP](diagrams/middleware/runtime/middleware_http_weatherapi_runtime.png)
 
 
 ---
@@ -259,16 +252,16 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 
 ## 12. Glossar
 
-| Begriff        | Bedeutung                                               |
-|----------------|---------------------------------------------------------|
-| **gRPC**       | Framework für Remote Procedure Calls zwischen Services  |
-| **REST-API**   | Schnittstelle zur Abfrage von Wetterdaten               |
-| **Handler**    | Zentrale Koordinationskomponente des Systems            |
-| **Aggregator** | Service zur Ergebnisaggregation                         |
-| **Fetcher**    | Service zum Abruf externer Wetterdaten                  |
-| **ICC**        | Informatik Compute Cloud (HAW) - Ausführungsumgebung    |
-| **ARC42**      | Standardisierte Architektur-Dokumentationsvorlage       |
-| **FA**         | Funktionale Anforderung                                 |
-| **NFA**        | Nicht-funktionale Anforderung                           |
-| **P95**        | 95 %-Quantil (Performance-Metrik)                       |
-| **TTL**        | Time To Live (Cache-Gültigkeitsdauer)                   |
+| Begriff        | Bedeutung                                            |
+|----------------|------------------------------------------------------|
+| **RPC**        | Remote Procedure Calls zwischen Services             |
+| **REST-API**   | Schnittstelle zur Abfrage von Wetterdaten            |
+| **Handler**    | Zentrale Koordinationskomponente des Systems         |
+| **Aggregator** | Service zur Ergebnisaggregation                      |
+| **Fetcher**    | Service zum Abruf externer Wetterdaten               |
+| **ICC**        | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
+| **ARC42**      | Standardisierte Architektur-Dokumentationsvorlage    |
+| **FA**         | Funktionale Anforderung                              |
+| **NFA**        | Nicht-funktionale Anforderung                        |
+| **P95**        | 95 %-Quantil (Performance-Metrik)                    |
+| **TTL**        | Time To Live (Cache-Gültigkeitsdauer)                |
