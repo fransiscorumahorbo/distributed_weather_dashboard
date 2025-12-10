@@ -223,8 +223,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 #### Model
 ![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_model1.png) <br>
 ![Sequenzdiagramm Model Fetcher intern Case 1](diagrams/application/runtime/runtime_model1_case1.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 2](diagrams/application/runtime/runtime_model1_case2.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 3](diagrams/application/runtime/runtime_model1_case3.png) <br>
+![Sequenzdiagramm Model Fetcher intern Case 3](diagrams/application/runtime/runtime_model1_case2.png) <br>
 ![Sequenzdiagramm Model Aggregator](diagrams/application/runtime/runtime_model2.png)
 
 
