@@ -1,29 +1,33 @@
-# ADR-0003 - Kommunikationsprotokolle (gRPC intern, REST extern)
+# ADR-0003 - Kommunikationsprotokolle (RPC intern, REST extern)
 
 Datum: 2025-10-24
 
 ## Kontext
 
-Das System benötigt eine Kommunikationsschicht für:
-- Interne Kommunikation zwischen Handler und Fetcher-/Aggregator-Services
-- Externe Kommunikation zu öffentlichen Wetter-APIs
+Die Middlware soll Kommunikation für folgende Fälle ermöglichen:
+- Interne Kommunikation zwischen Komponenten innerhalb der Applikation
+- Externe Kommunikation zu öffentlichen Wetter-APIs und Endnutzern
 
-Dabei müssen Anforderungen an Effizienz, Typisierung, Skalierbarkeit und Fehlertoleranz erfüllt werden.
+Für die interne Kommunikation wird ein RPC-Mechanismus benötigt, um Remote-Aufrufe zwischen den Services zu ermöglichen 
+(Request/Response-Semantik, klar definierte Endpunkte, Fehlerbehandlung).
 
 ## Entscheidung
-- Intern: Verwendung von gRPC mit Protocol Buffers (proto3) für die Kommunikation zwischen Handler und Fetcher/Aggregator.
-- Extern: Verwendung von HTTP/REST zur Abfrage der öffentlichen Wetterdaten.
+- Intern: Verwendung einer selbst implementierten, leichtgewichtigen RPC-Schicht für die Kommunikation zwischen Controller 
+und Fetcher/Aggregator.
+- Extern: Verwendung von HTTP zur Abfrage der öffentlichen Wetterdaten.
+
+Es wird bewusst kein externes RPC-Framework (z. B. gRPC) eingesetzt.
 
 ## Begründung
-- gRPC bietet binäre Serialisierung, klare Schnittstellendefinition (Interface Definition Language), und hohe Effizienz.
-- REST ist Standard für öffentliche APIs, einfach zu integrieren und breit unterstützt.
-- Durch diese Kombination werden interne Performance-Anforderungen und externe Kompatibilität gleichermaßen erfüllt.
+- Kein Einarbeitungs- und Tooling-Overhead durch gRPC/Protobuf.
+- Last und Komplexität sind gering, einfache eigene RPC-Schicht ist ausreichend. 
+- Volle Kontrolle über Schema, Fehlerverhalten, Logging und Monitoring.
+- Weniger Abhängigkeiten, einfacherer Build- und Deploy-Prozess.
 
 ## Alternativen
-- Nur REST: Einfacher, aber ineffizient bei internem RPC.
-- Nur Messaging (z. B. RabbitMQ): Zu komplex für Projektumfang.
+- gRPC: performant und strikt typisiert, aber mehr Einarbeitung und Toolchain, für unser Scale nicht nötig. 
+- Messaging: hohe Entkopplung und Skalierbarkeit, aber deutlich höhere Architekturkomplexität und Overkill für einfache Request/Response-Fälle.
 
 ## Konsequenzen
-- Es müssen *.proto-Dateien gepflegt und generiert werden.
-- Fetcher benötigen gRPC-Server, Aggregator einen passenden gRPC-Client.
-- Zusätzliche Toolchain (grpcio, grpcio-tools) im Buildprozess erforderlich.
+- Eigene RPC-Spezifikation muss gepflegt werden.
+- Keine gRPC-/Protobuf-Toolchain nötig; stattdessen eigene Mechanismen für Versionierung, Fehlerbehandlung, Logging/Tracing.
