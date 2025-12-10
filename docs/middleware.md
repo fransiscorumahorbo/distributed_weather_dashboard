@@ -212,8 +212,7 @@ Die wichtigsten Architekturentscheidungen werden im Ordner
 
 | ID       | Entscheidung                                                 | Link                                               |
 |----------|--------------------------------------------------------------|----------------------------------------------------|
-| ADR-0001 | Wahl der Sprache & Kommunikation (Python + gRPC)             | [ADR-0001](./decisions/0001-use-python-grpc.md)    |
-| ADR-0002 | Wahl einer MVC Architektur                                   | [ADR-0002](./decisions/0002-architecture-style.md) |
+| ADR-0001 | Wahl der Sprache (Python)                                    | [ADR-0001](./decisions/0001-use-python.md)         |
 | ADR-0003 | Kommunikationsprotokolle (gRPC intern, REST extern)          | [ADR-0003](./decisions/0003-communication-prot.md) |
 | ADR-0004 | Containerisierung & Deployment (Kubernetes auf ICC)          | [ADR-0004](./decisions/0004-deployment.md)         |
 | ADR-0005 | Fehlerbehandlung & Resilienz (Retry, Circuit Breaker, Cache) | [ADR-0005](./decisions/0005-error-handling.md)     |
