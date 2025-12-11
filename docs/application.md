@@ -19,13 +19,13 @@ Ziel des Projekts ist es, ein System zu entwickeln, das:
 
 ### 1.2 Stakeholder
 
-| **Stakeholder**              | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                       |
-|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Projektteam (Entwickler)** | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie gRPC, Skalierung und Fehlertoleranz praktisch zu implementieren |
-| **Betreuer / Dozent**        | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Nachvollziehbares Projektmanagement nach SE-Methodiken<br>- Präsentierbare, funktionsfähige Demonstration                                       |
-| **Nutzer**                   | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige Anwendung                                                                                                             |
-| **Externe API-Provider**     | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                    |
-| **Infrastruktur / HAW ICC**  | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                         |
+| **Stakeholder**              | **Ziele / Interessen**                                                                                                                     | **Spezifische Anforderungen & Erwartungen**                                                                                                      |
+|------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Projektteam (Entwickler)** | Erfolgreiche Umsetzung eines verteilten Systems; Anwendung der im Modul erlernten Konzepte                                                 | - Verständliche und modular aufgebaute Architektur<br>- Möglichkeit, Konzepte wie RPC, Skalierung und Fehlertoleranz praktisch zu implementieren |
+| **Betreuer / Dozent**        | Nachvollziehbare technische Umsetzung nach den Prinzipien verteilter Systeme und gut strukturierte Dokumentation mit methodischem Vorgehen | - Nachvollziehbares Projektmanagement nach SE-Methodiken<br>- Präsentierbare, funktionsfähige Demonstration                                      |
+| **Nutzer**                   | Nutzung eines stabilen, einfachen Dashboards zur Anzeige aggregierter Wetterdaten                                                          | - Schnelle und zuverlässige Anwendung                                                                                                            |
+| **Externe API-Provider**     | Bereitstellung von Wetterdaten über standardisierte Schnittstellen                                                                         | - Einhaltung von Nutzungsbedingungen und Abfragelimits<br>- Korrekte Authentifizierung und API-Request-Formate                                   |
+| **Infrastruktur / HAW ICC**  | Bereitstellung der verteilten Ausführungsumgebung für das Projekt                                                                          | - Containerisierte Deployment-Struktur (Docker)<br>- Ressourcen- und Netzwerkanforderungen klar definiert                                        |
 
 ---
 
@@ -43,8 +43,8 @@ Ziel des Projekts ist es, ein System zu entwickeln, das:
 
 Alle Use Cases sind unter [`/docs/usecases.md`](usecases_application.md/) zu finden.
 
-| **Use Case ID** | **Titel**                              | **Link**                                                            |
-|-----------------|----------------------------------------|---------------------------------------------------------------------|
+| **Use Case ID** | **Titel**                              | **Link**                                                                     |
+|-----------------|----------------------------------------|------------------------------------------------------------------------------|
 | UC-01           | Tages- und Verlaufsdaten anzeigen      | [UC-01](./usecases_application#use-case-1-tages--und-verlaufsdaten-anzeigen) |
 | UC-02           | Zeitformat umschalten (AM/PM <-> 24h)  | [UC-02](./usecases_application#use-case-2-zeitformat-umschalten)             |
 
@@ -136,16 +136,16 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                          | Architektonischer Ansatz                                    | Details                                                        |
-|-----------------------------------------------|-------------------------------------------------------------|----------------------------------------------------------------|
-| Web-App mit GUI                               | MVC als Architekturmuster                                   | GUI (View), Handler (Controller), Fetcher & Aggregator (Model) |
-| Datenbeschaffung von mehreren Wetterquellen   | Adapter Pattern                                             |                                                                |
-| GUI-Anzeige des lokalen Tagesverlaufs (FA-02) | Nutzung von timezonefinder (Python-Bib) für lokale Zeitzone |                                                                |
-| Asynchrone Kommunikation                      | Callback Pattern                                            |                                                                |
-| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                 |                                                                |
-| Erhöhung der Resilienz (NFA-03)               | Circuit Breaker Pattern                                     |                                                                |
-| Minimierung der Antwortzeit (NFA-01)          | Asynchrone Kommunikation via gRPC                           |                                                                |
-| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der Fetcher-Services via Kubernetes  |                                                                |
+| Ziel und Anforderung                          | Architektonischer Ansatz                                     | Details                                                        |
+|-----------------------------------------------|--------------------------------------------------------------|----------------------------------------------------------------|
+| Web-App mit GUI                               | MVC als Architekturmuster                                    | GUI (View), Handler (Controller), Fetcher & Aggregator (Model) |
+| Datenbeschaffung von mehreren Wetterquellen   | Adapter Pattern                                              |                                                                |
+| GUI-Anzeige des lokalen Tagesverlaufs (FA-02) | Nutzung von timezonefinder (Python-Bib) für lokale Zeitzone  |                                                                |
+| Asynchrone Kommunikation                      | Callback Pattern                                             |                                                                |
+| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                  |                                                                |
+| Erhöhung der Resilienz (NFA-03)               | Circuit Breaker Pattern                                      |                                                                |
+| Minimierung der Antwortzeit (NFA-01)          | Asynchrone Kommunikation via RPC                             |                                                                |
+| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der Fetcher-Services via Kubernetes   |                                                                |
 
 ---
 
@@ -283,16 +283,16 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 
 ## 12. Glossar
 
-| Begriff        | Bedeutung                                               |
-|----------------|---------------------------------------------------------|
-| **gRPC**       | Framework für Remote Procedure Calls zwischen Services  |
-| **REST-API**   | Schnittstelle zur Abfrage von Wetterdaten               |
-| **Handler**    | Zentrale Koordinationskomponente des Systems            |
-| **Aggregator** | Service zur Ergebnisaggregation                         |
-| **Fetcher**    | Service zum Abruf externer Wetterdaten                  |
-| **ICC**        | Informatik Compute Cloud (HAW) - Ausführungsumgebung    |
-| **ARC42**      | Standardisierte Architektur-Dokumentationsvorlage       |
-| **FA**         | Funktionale Anforderung                                 |
-| **NFA**        | Nicht-funktionale Anforderung                           |
-| **P95**        | 95 %-Quantil (Performance-Metrik)                       |
-| **TTL**        | Time To Live (Cache-Gültigkeitsdauer)                   |
+| Begriff         | Bedeutung                                            |
+|-----------------|------------------------------------------------------|
+| **RPC**         | Remote Procedure Calls zwischen Services             |
+| **REST-API**    | Schnittstelle zur Abfrage von Wetterdaten            |
+| **Handler**     | Zentrale Koordinationskomponente des Systems         |
+| **Aggregator**  | Service zur Ergebnisaggregation                      |
+| **Fetcher**     | Service zum Abruf externer Wetterdaten               |
+| **ICC**         | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
+| **ARC42**       | Standardisierte Architektur-Dokumentationsvorlage    |
+| **FA**          | Funktionale Anforderung                              |
+| **NFA**         | Nicht-funktionale Anforderung                        |
+| **P95**         | 95 %-Quantil (Performance-Metrik)                    |
+| **TTL**         | Time To Live (Cache-Gültigkeitsdauer)                |
