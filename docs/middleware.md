@@ -127,9 +127,8 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 | Asynchrone Kommunikation                            | Callback Pattern                 |                                                                       |
 | Minimierung der Antwortzeit (NFA-01)                | Asynchrone Kommunikation via RPC |                                                                       |
 | Kommunikation mit externen APIs (FA-02)             | Kommunikation via HTTP           | Synchron                                                              |
-| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP           | Asynchron mit Polling                                                 |
+| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP           | Synchron                                                              |
 | Nutzung von verschiedenen Kommunikationsprotokollen | Zwei Middlewares, RPC & HTTP     | RPC für Kommunikation zwischen Knoten; HTTP für externe APIs & Nutzer |
-| Load Balancing & Skalierbarkeit (NFA-04)            | Round-Robin                      |                                                                       |
 | Fehlertoleranz (NFA-03)                             | Retry mit Exponential Backoff    | Circuit Breaker Pattern                                               |
 
 ---
@@ -174,14 +173,11 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 | **External_User_HTTP** | Teil der HTTP Middleware, der die Kommunikation mit dem Nutzer über HTTP übernimmt.                                                                          |
 
 #### Level 3:
-| Baustein                | Beschreibung                                                                                                                                                                                                                                                                |
-|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **APIClientStub**       | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Erstellt die URL und ruft den CircuitBreaker auf.                                                                                                                                                            |
-| **CircuitBreaker**      | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                                                                                   |
-| **UserServerStub**      | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und schreibt sie in den RequestStatusCache inkl. Status. Sendet ein 202 Accepted zurück und löst das Polling beim User aus. |
-| **UserClientStub**      | Enthält die Logik für das Polling des Nutzers. Fragt den Status der Anfrage über die RequestID ab. Wenn Antwort vorliegt, wird sie an den Nutzer zurückgesendet.                                                                                                            |
-| **RequestStatusCache**  | Cache zur Speicherung des Status von Nutzeranfragen. Ermöglicht asynchrone Kommunikation durch Polling.                                                                                                                                                                     |            
-
+| Baustein                | Beschreibung                                                                                                                                                                                                      |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **APIClientStub**       | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Erstellt die URL und ruft den CircuitBreaker auf.                                                                                                  |
+| **CircuitBreaker**      | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                         |
+| **UserServerStub**      | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. |
 
 ### Sequenzdiagramme
 
