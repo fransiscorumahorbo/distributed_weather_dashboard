@@ -210,6 +210,66 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ## 8. Querschnittliche Konzepte
 
+## 8.1 RPC-Kommunikationsarchitektur
+
+Die Middleware implementiert ein **eigenes, leichtgewichtiges RPC-Modell**, da eine vollständige gRPC-Integration für das Projekt nicht notwendig ist und unnötige Komplexität erzeugen würde.
+
+**Zentrale Eigenschaften der RPC-Middleware:**
+
+- **(Meist) Asynchrone Kommunikation** über Nachrichtenobjekte (Request/Callback).
+- **Request-IDs** zur Zuordnung mehrerer Antworten zu einem Ursprungsaufruf.
+- **Callback-basierte Rücklieferung** von Ergebnissen.
+- **Architektur**: Client-Server Modell mit Stub- und Skeleton-Klassen nach Tanenbaum.
+
+Damit bildet die RPC-Middleware das Fundament für alle Aufrufe zwischen den Pods der Applikation.
+
+---
+
+## 8.2 Circuit Breaker Konzept
+
+Externe API-Aufrufe (Bright Sky, OpenMeteo, WeatherAPI) sind unzuverlässig.  
+Die Middleware enthält daher einen **Circuit Breaker**, der Fehlerszenarien kontrolliert handhabt.
+
+**Funktionsweise:**
+
+- **Closed** --> API-Aufrufe werden zugelassen.  
+- **Open** --> API ist als ausgefallen markiert, alle Aufrufe werden sofort abgeblockt.  
+- **Half-Open** --> Testaufruf entscheidet über State-Recovery.
+
+**Konfigurierter Ablauf für unser System:**
+
+| Parameter               | Wert                                  |
+|-------------------------|---------------------------------------|
+| Maximal erlaubte Fehler | 3                                     |
+| Retry-Zeitpunkte        | exponentielles Backoff (2^n Sekunden) |
+| Circuit Open Duration   | 60 Sekunden                           |
+| Rückgabe im Fehlerfall  | null                                  |
+
+---
+
+## 8.3 Proxy- und Routing-Konzept
+
+### 8.3.1 Reverse Proxy für Nutzeranfragen
+
+Zwischen Benutzer und Middleware befindet sich ein **Reverse Proxy**.
+
+**Aufgaben:**
+
+- Eingehende HTTP-Anfragen annehmen.
+- Schutz vor direkten Zugriffen auf interne Komponenten.
+
+---
+
+## 8.4 Fehler- und Ausnahmebehandlung
+
+Systemweite Mechanismen:
+
+- **Timeouts auf jeder RPC-Stufe**
+- **Circuit Breaker für externe APIs**  
+- **Request-ID überall verpflichtend**  
+- **Partial Results möglich**  
+- **Logging für alle Fehlerpfade**
+
 ---
 
 ## 9. Architekturentscheidungen
@@ -254,6 +314,21 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 ---
 
 ## 11. Risiken und technische Schulden
+
+# Fachliche Risiken
+
+| **Risiko**                                                               | **Beschreibung**                                                                                                                            |
+|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| **Abhängigkeit von externen Wetter-APIs**                                | Rate-Limits, Ausfälle oder API-Änderungen können Funktionen beeinträchtigen oder Ergebnisse verhindern.                                     |
+
+
+# Technische Risiken
+
+| **Risiko**                                           | **Beschreibung**                                                                                                   |
+|------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| **Eigene RPC-Middleware anstelle gRPC**              | Selbstentwickelte Kommunikation erhöht das Risiko von Fehlern in Retry-Logik, Timeouts, Marshalling.               |
+| **Komplexität der Callback-basierten Asynchronität** | Gefahr von verlorenen Nachrichten und schwer reproduzierbaren Fehlern.                                             |
+| **Falsch konfigurierte Circuit-Breaker**             | Zu früh offen --> viele Partial Results; zu spät offen --> Überlastung oder Rate-Limit-Verletzungen externer APIs. |
 
 ---
 
