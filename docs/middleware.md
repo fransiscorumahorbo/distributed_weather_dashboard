@@ -195,6 +195,8 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ## 7. Verteilungssicht
 
+![Verteilungssicht](diagrams/application/deployment/verteilungssicht.png)
+
 ---
 
 ## 8. Querschnittliche Konzepte
