@@ -86,17 +86,14 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases_middleware.md/) zu find
 
 ### 3.2 Technischer Kontext
 
-![Technischer Kontext](./diagrams/technical_context_middleware.png)
+![Technischer Kontext](diagrams/middleware/technical_context_middleware.png)
 
-| Nachbar / Umgebung           | Typ                       | Beschreibung                                                                                                               |
-|------------------------------|---------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| Computer (Knoten)            | Docker-Container          | Knoten der Applikation                                                                                                     | 
-| Middleware                   | Kommunikationsschicht     | Für die Kommunikation im verteilten System zuständig; trennt Applikation und Betriebssystem                                | 
-| Local OS                     | Betriebssystem            | Lokales Betriebssystem eines Knotens                                                                                       | 
-| Python-Interpreter Version 3 | Laufzeitumgebung          | Interpreter, in dem die Application inkl. Middleware ausgeführt wird und der die Python-Standardbibliothek bereitstellt.   | 
-| Docker-Container             | Ausführungsumgebung       | Infrastruktur, in der der Python-Interpreter und die Application inkl. Middleware laufen.                                  | 
-| Kubernetes                   | Container-Orchestrierung  | Verwaltung und Orchestrierung der Docker-Container in der HAW ICC.                                                         |
-
+| Nachbar / Umgebung      | Typ                     | Beschreibung                                                                                               |
+|-------------------------|-------------------------|------------------------------------------------------------------------------------------------------------|
+| DWD-Application         | Fachanwendung           | Nutzt die Middleware per RPC, um Wetterdaten anzufordern und Ergebnisse für die Weboberfläche zu erhalten. |
+| Nginx Proxy             | Reverse Proxy / Gateway | Nimmt eingehende HTTP-Anfragen entgegen und leitet sie geschützt an die DWD-Middleware weiter.             |
+| External – Weather APIs | Externes IT-System      | Stellt über HTTPS die externen Wetterdaten bereit, die von der Middleware abgerufen werden.                |
+| Docker-Container        | Ausführungsumgebung     | Containerisierte Infrastruktur, in der die DWD-Middleware ausgeführt wird.                                 |
 ### 3.3 Systemgrenzen
 
 Das Deployment erfolgt auf der HAW Informatik Compute Cloud (ICC), welche Quoten zur fairen Ressourcenverteilung durchsetzt.  
