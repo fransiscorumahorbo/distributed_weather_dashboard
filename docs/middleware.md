@@ -305,14 +305,14 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 
 ## 11. Risiken und technische Schulden
 
-# Fachliche Risiken
+### Fachliche Risiken
 
 | **Risiko**                                                               | **Beschreibung**                                                                                                                            |
 |--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | **Abhängigkeit von externen Wetter-APIs**                                | Rate-Limits, Ausfälle oder API-Änderungen können Funktionen beeinträchtigen oder Ergebnisse verhindern.                                     |
 
 
-# Technische Risiken
+### Technische Risiken
 
 | **Risiko**                                           | **Beschreibung**                                                                                                   |
 |------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|

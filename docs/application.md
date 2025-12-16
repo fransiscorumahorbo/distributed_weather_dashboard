@@ -237,6 +237,43 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ## 8. Querschnittliche Konzepte
 
+### 8.1 MVC-Architektur
+
+Die Application folgt einem **MVC-Architekturmuster**:   
+
+- **Model**  
+  Beinhaltet die fachliche Logik zur Beschaffung und Aggregation der Wetterdaten und kapselt dabei den Zugriff auf externe Wetter-APIs.
+- **View**  
+  Stellt als Web-GUI die Benutzeroberfläche bereit, über die Städte gesucht und aggregierte Wetterdaten visualisiert werden.
+- **Controller**  
+  Der RequestHandler nimmt HTTP-Requests der View entgegen, validiert Eingaben, reichert sie (z. B. um Zeit- und Geodaten) an und koordiniert die Aufrufe an Model-Komponenten.
+
+Durch die Trennung von Model, View und Controller wird eine klare Verantwortlichkeitszuordnung und eine saubere Erweiterbarkeit der Anwendung erreicht.
+
+---
+
+### 8.2 Adapter-Konzept
+
+Die Anbindung externer Wetter-APIs erfolgt über ein **Adapter-Muster** im Model:  
+
+- Für jede externe Wetterquelle (z. B. Bright Sky, OpenMeteo, WeatherAPI) existiert ein spezifischer **Adapter**.
+- Die Adapter übersetzen interne Requests in API-spezifische HTTP-Aufrufe (URL, Parameter, Authentifizierung) und wandeln Responses in ein **einheitliches internes Wetterdatenformat** um.
+- Technische Details wie Protokolle, Response-Strukturen und Fehlercodes werden hinter der Adapter-Schnittstelle verborgen.
+
+Dadurch bleibt die fachliche Logik der Application stabil, auch wenn sich einzelne externe Schnittstellen ändern oder neue Provider hinzugefügt werden.
+
+---
+
+### 8.3 Fassaden-Konzept
+
+Zur Entkopplung von Controller (RequestHandler) und den Model-Komponenten für Datenbeschaffung wird eine **Fassade** eingesetzt:    
+
+- Die **WDPFassade** bildet eine vereinfachte, fachliche Schnittstelle für den RequestHandler.
+- Intern verteilt die Fassade Anfragen WeatherDataProvider-Instanzen.
+- Der Controller muss weder die Details der Verteilung noch der Fehlerbehandlung kennen, sondern arbeitet nur mit einem konsistenten Ergebnisobjekt. 
+
+Die Fassade reduziert Kopplung, versteckt technische Komplexität und ermöglicht eine spätere Anpassung oder Skalierung der Datenbeschaffung, ohne die Controller-Logik zu verändern.
+
 ---
 
 ## 9. Architekturentscheidungen
@@ -280,6 +317,23 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 ---
 
 ## 11. Risiken und technische Schulden
+
+### Fachliche Risiken
+
+| **Risiko**                                            | **Beschreibung**                                                                                                       |
+|-------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| **Qualität und Konsistenz der aggregierten Wetterdaten** | Unterschiedliche Datenmodelle der Provider (Zeitzonen, Einheiten, Auflösungen) können zu widersprüchlichen Ergebnissen führen. |
+| **Fehlerhafte fachliche Aggregationslogik**           | Falsch implementierte Aggregationsregeln (z. B. Mittelwerte, Priorisierung von Quellen) verfälschen die angezeigten Werte.    |
+| **Abhängigkeit von externen Wetter-APIs**             | Fachliche Funktionen der Applikation hängen direkt von Verfügbarkeit und Datenqualität externer Provider ab.                  |
+
+### Technische Risiken
+
+| **Risiko**                                            | **Beschreibung**                                                                                                      |
+|-------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| **Komplexität im Model (Business-Logik + Integration)** | Kombination aus Aggregation, Caching, Circuit-Breaker-Handling und Adaptern im Model erschwert Wartung und Tests.     |
+| **Starke Abhängigkeit der Controller von Fassade/Services** | Änderungen an Schnittstellen der Fassade oder Services können viele Controller-Endpunkte gleichzeitig betreffen.      |
+| **Unzureichende Fehler- und Edge-Case-Behandlung im UI**   | Fehlende oder inkonsistente Behandlung von Timeouts, Partial Results oder Null-Rückgaben führt zu schlechter UX.      |
+| **Testabdeckung für Adapter und Fassade**             | Hoher Aufwand für realistische Tests der Adapter- und Fassadenlogik (Mocks, Stubs) erhöht Risiko verdeckter Fehler.   |
 
 ---
 
