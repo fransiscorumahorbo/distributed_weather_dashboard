@@ -135,7 +135,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 - **Deployment:** Docker + Kubernetes (ICC)
 - **CI/CD:** GitLab CI mit pytest und flake8
 - **Kommunikation:** RPC und HTTP
-- 
+
 ---
 
 ### 4.4 Organisationsstrategien
@@ -156,28 +156,22 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 | Baustein       | Beschreibung                                                                 |
 |----------------|------------------------------------------------------------------------------|
 | **RPC_MW**     | Middleware für die Kommunikation zwischen Knoten im verteilten System.       |
-| **HTTP_MW**    | Middleware für die Kommunikation mit externen APIs und dem Nutzer über HTTP. |
+| **HTTP_MW**    | Middleware für die Kommunikation mit externen APIs und dem Nutzer über HTTP. Enthält die Endpunkte für den Nutzer und wandelt HTTP-Requests in Funktionsaufrufe um. Enthält eine Liste von APIs und erstellt aus Funktionsaufrufen einen HTTP-Request und wandelt die Response in ein einheitliches Datenobjekt um. |
 
 
 #### Level 2:
 
 | Baustein               | Beschreibung                                                                                                                                                 |
 |------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **ClientStub**         | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt |
-| **Skeleton**           | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt    |
+| **RPCClientStub**         | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt |
+| **RPCSkeleton**           | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt    |
 | **RpcMessage**         | Datenstruktur zur Repräsentation eines Funktionsaufrufs in der RPC Middleware.                                                                               |
-| **External_API_HTTP**  | Teil der HTTP Middleware, der die Kommunikation mit externen Wetter-APIs übernimmt.                                                                          |
-| **External_User_HTTP** | Teil der HTTP Middleware, der die Kommunikation mit dem Nutzer über HTTP übernimmt.                                                                          |
-
-#### Level 3:
-| Baustein                | Beschreibung                                                                                                                                                                                                      |
-|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **APIClientStub**       | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Erstellt die URL und ruft den CircuitBreaker auf.                                                                                                  |
+| **HTTPClientStub**       | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Erstellt die URL und ruft den CircuitBreaker auf.                                                                                                  |
 | **CircuitBreaker**      | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                         |
-| **UserServerStub**      | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. |
+| **HTTPServerStub**      | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. |
 
 ### Sequenzdiagramme
-
+//TODO 
 #### Kommunikation intern (RPC)
 ![Sequenzdiagramm RPC intern](diagrams/middleware/runtime/middleware_rpc_runtime.png)
 
