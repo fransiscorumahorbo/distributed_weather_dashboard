@@ -136,27 +136,24 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                          | Architektonischer Ansatz                                     | Details                                                        |
-|-----------------------------------------------|--------------------------------------------------------------|----------------------------------------------------------------|
-| Web-App mit GUI                               | MVC als Architekturmuster                                    | GUI (View), Handler (Controller), Fetcher & Aggregator (Model) |
-| Datenbeschaffung von mehreren Wetterquellen   | Adapter Pattern                                              |                                                                |
-| GUI-Anzeige des lokalen Tagesverlaufs (FA-02) | Nutzung von timezonefinder (Python-Bib) für lokale Zeitzone  |                                                                |
-| Asynchrone Kommunikation                      | Callback Pattern                                             |                                                                |
-| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                  |                                                                |
-| Erhöhung der Resilienz (NFA-03)               | Circuit Breaker Pattern                                      |                                                                |
-| Minimierung der Antwortzeit (NFA-01)          | Asynchrone Kommunikation via RPC                             |                                                                |
-| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der Fetcher-Services via Kubernetes   |                                                                |
-
+| Ziel und Anforderung                          | Architektonischer Ansatz                                               | Details                                                                    |
+|-----------------------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Web-App mit GUI                               | MVC als Architekturmuster                                              | GUI (View), Handler (Controller), WeatherDataProvider & Aggregator (Model) |
+| Datenbeschaffung von mehreren Wetterquellen   | WeatherDataProvider mit Proxy                                          |                                                                            |
+| GUI-Anzeige des lokalen Tagesverlaufs (FA-02) | Nutzung von timezonefinder (Python-Bib) für lokale Zeitzone            |                                                                            |
+| Asynchrone Kommunikation                      | Callback Pattern                                                       |                                                                            |
+| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                            |                                                                            |
+| Erhöhung der Resilienz (NFA-03)               | Circuit Breaker Pattern                                                |                                                                            |
+| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der WeatherDataProvider-Services via Kubernetes |                                                                            |
+| Entkopplung der Komponenten                   | Factories und Callback                                                 |                                                                            |
 ---
 
 ### 4.2 Supporting Patterns
-| Muster                          | Beschreibung                                                                                    |
-|---------------------------------|-------------------------------------------------------------------------------------------------|
-| **Adapter Pattern**             | Fetcher implementiert einen Adapter für jede spezifische Wetter-API.                            |
-| **Circuit Breaker Pattern**     | Erhöht Resilienz: Retry & Backoff, Verhindern von Überlastung externer APIs (NFA-03).           |
-| **Caching Pattern (TTL Cache)** | Reduziert API-Last, erhöht Antwortzeiten, erfüllt NFA-05 (≥70 % Cache-Hit-Rate).                |
-| **Callback Pattern**            | Asynchrone Kommunikation zwischen Komponenten                                                   |
-| **Facade Pattern**              | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den Fetcher-Komponenten |
+| Muster                          | Beschreibung                                                                                                |
+|---------------------------------|-------------------------------------------------------------------------------------------------------------|
+| **Caching Pattern (TTL Cache)** | Reduziert API-Last, erhöht Antwortzeiten, erfüllt NFA-05 (≥70 % Cache-Hit-Rate).                            |
+| **Callback Pattern**            | Asynchrone Kommunikation zwischen Komponenten                                                               |
+| **Facade Pattern**              | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den WeatherDataProvider-Komponenten |
 
 ---
 
@@ -186,20 +183,18 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 |----------------|---------------------------------------------------------------|
 | **View**       | Layer 1, Web-Oberfläche zur Suche und Anzeige der Wetterdaten |
 | **Controller** | Layer 2, Koordination der Anfragen und Kommunikation          |
-| **Fetcher**    | Layer 3 (Teil des Models), Datenbeschaffung                   |
+| **WDP**        | Layer 3 (Teil des Models), Datenbeschaffung                   |
 | **Aggregator** | Layer 3 (Teil des Models), Aggregation der Wetterdaten        |
 
 #### Level 1:
 
-| Baustein            | Beschreibung                                                                                                                                                                                                                                                                    |
-|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **RequestHandler**  | Nimmt Anfragen der GUI entgegen, bereitet sie mit weiteren Informationen auf (RequestID, Timezone, Lat, Lon); Ruft über FetcherFacade die Roh-Daten ab und lässt Daten von Aggregator aggregieren; Bietet eine Callback-Schnittstelle für den Aggregator und für die Fassade an |
-| **FetcherFacade**   | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den Fetchern; Verteilt Anfragen asynchron an die verschiedenen Fetcher-Instanzen und erhält die Ergebnisse über eine Callback-Schnittstelle                                                             |
-| **FetcherServer**   | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                                                                                       |
-| **Cache**           | Speichert temporär Wetterdaten pro Fetcher zur Reduzierung der API-Last.                                                                                                                                                                                                        |
-| **Adapter**         | Implementiert die spezifische Logik zur Kommunikation mit den externen APIs. Nutzt die Informationen des Requests, um mit den externen APIs zu kommunizieren und wandelt die Responses in einheitliche Datenobjekte um.                                                         |
-| **CircuitBreaker**  | Schutzschicht zwischen Adapter und externer API. Überwacht die Fehlerraten der API-Anfragen und steuert den Zugriff auf die externen APIs basierend auf dem aktuellen Zustand (geschlossen/offen).                                                                              |
-
+| Baustein           | Beschreibung                                                                                                                                                                                                                                                       |
+|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **RequestHandler** | Nimmt Anfragen der GUI entgegen, bereitet sie mit weiteren Informationen auf (Timezone, Lat, Lon); Ruft über WDPFacade die Roh-Daten ab und lässt Daten von Aggregator aggregieren; Bietet eine Callback-Schnittstelle für den Aggregator und für die Fassade an   |
+| **WDPFacade**      | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den WDP; Verteilt Anfragen asynchron an die verschiedenen WDP-Instanzen und erhält die Ergebnisse über eine Callback-Schnittstelle                                                         |
+| **WDPHandler**     | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                                                                          |
+| **Cache**          | Speichert temporär Wetterdaten pro WDP-Pod zur Reduzierung der API-Last.                                                                                                                                                                                           |
+| **WDPProxy**       | Vermittelnde Instanz zwischen WDP und Middleware.                                                                                                                                                                                                                  |
 
 ## 6. Laufzeitsicht
 
@@ -239,41 +234,88 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 8.1 MVC-Architektur
 
-Die Application folgt einem **MVC-Architekturmuster**:   
+Die Anwendung folgt einem **Model-View-Controller-Architekturmuster (MVC)**, um Verantwortlichkeiten klar zu trennen und eine unabhängige Weiterentwicklung der einzelnen Teile zu ermöglichen.
 
 - **Model**  
-  Beinhaltet die fachliche Logik zur Beschaffung und Aggregation der Wetterdaten und kapselt dabei den Zugriff auf externe Wetter-APIs.
-- **View**  
-  Stellt als Web-GUI die Benutzeroberfläche bereit, über die Städte gesucht und aggregierte Wetterdaten visualisiert werden.
-- **Controller**  
-  Der RequestHandler nimmt HTTP-Requests der View entgegen, validiert Eingaben, reichert sie (z. B. um Zeit- und Geodaten) an und koordiniert die Aufrufe an Model-Komponenten.
+  Das Model kapselt die fachliche Logik zur Beschaffung, Normalisierung und Aggregation von Wetterdaten.  
+  Es umfasst den **Aggregator** sowie den **WeatherDataProvider (WDP)**, der den Zugriff auf externe Wetterdienste abstrahiert.  
+  Das Model stellt ausschließlich fachliche Schnittstellen bereit und ist unabhängig von Darstellung und Benutzerinteraktion.
 
-Durch die Trennung von Model, View und Controller wird eine klare Verantwortlichkeitszuordnung und eine saubere Erweiterbarkeit der Anwendung erreicht.
+- **View**  
+  Die View stellt eine webbasierte Benutzeroberfläche bereit, über die Nutzer Städte auswählen und aggregierte Wetterdaten anzeigen lassen können.  
+  Sie ist ausschließlich für Darstellung, Benutzerinteraktion und Formatierung der Ergebnisse verantwortlich und enthält keine fachliche Logik.
+
+- **Controller**  
+  Der Controller vermittelt zwischen View und Model.  
+  Der **RequestHandler** nimmt Anfragen der View entgegen, validiert die Eingaben, reichert sie um notwendige Kontextinformationen (z. B. Zeitzone, Geokoordinaten) an und koordiniert die Aufrufe an die Model-Komponenten.  
+  Der Controller enthält keine Logik zur Datenbeschaffung oder Aggregation.
+
+Durch diese Trennung werden eine klare Verantwortlichkeitszuordnung, eine reduzierte Kopplung sowie eine bessere Test- und Erweiterbarkeit der Anwendung erreicht.
 
 ---
 
-### 8.2 Adapter-Konzept
+### 8.2 Datenbeschaffungs-Konzept (WeatherDataProvider)
 
-Die Anbindung externer Wetter-APIs erfolgt über ein **Adapter-Muster** im Model:  
+Die Beschaffung externer Wetterdaten erfolgt zentral über den **WeatherDataProvider (WDP)** im Model.
 
-- Für jede externe Wetterquelle (z. B. Bright Sky, OpenMeteo, WeatherAPI) existiert ein spezifischer **Adapter**.
-- Die Adapter übersetzen interne Requests in API-spezifische HTTP-Aufrufe (URL, Parameter, Authentifizierung) und wandeln Responses in ein **einheitliches internes Wetterdatenformat** um.
-- Technische Details wie Protokolle, Response-Strukturen und Fehlercodes werden hinter der Adapter-Schnittstelle verborgen.
+- Der WDP ist für die Anbindung aller externen Wetter-APIs zuständig.
+- Die eigentliche Kommunikation mit den externen Wetterdiensten erfolgt über die Middleware, wodurch Protokoll- und Kommunikationsdetails aus der Applikation ausgelagert werden.
 
-Dadurch bleibt die fachliche Logik der Application stabil, auch wenn sich einzelne externe Schnittstellen ändern oder neue Provider hinzugefügt werden.
+Dadurch bleibt die fachliche Logik der Anwendung stabil, auch wenn sich externe Schnittstellen ändern oder weitere Wetteranbieter integriert werden.
 
 ---
 
 ### 8.3 Fassaden-Konzept
 
-Zur Entkopplung von Controller (RequestHandler) und den Model-Komponenten für Datenbeschaffung wird eine **Fassade** eingesetzt:    
+Zur Entkopplung des Controllers von den internen Details der Datenbeschaffung wird ein **Fassaden-Konzept** eingesetzt.
 
-- Die **WDPFassade** bildet eine vereinfachte, fachliche Schnittstelle für den RequestHandler.
-- Intern verteilt die Fassade Anfragen WeatherDataProvider-Instanzen.
-- Der Controller muss weder die Details der Verteilung noch der Fehlerbehandlung kennen, sondern arbeitet nur mit einem konsistenten Ergebnisobjekt. 
+- Die **WDPFacade** stellt dem Controller eine vereinfachte, fachliche Schnittstelle zur Verfügung.
+- Der RequestHandler interagiert ausschließlich mit dieser Fassade und kennt weder die interne Struktur des WeatherDataProviders noch Details zur Parallelisierung oder Fehlerbehandlung.
+- Intern koordiniert die Fassade die notwendigen Aufrufe und liefert dem Controller ein konsistentes Ergebnisobjekt zurück.
 
-Die Fassade reduziert Kopplung, versteckt technische Komplexität und ermöglicht eine spätere Anpassung oder Skalierung der Datenbeschaffung, ohne die Controller-Logik zu verändern.
+Die Fassade reduziert die Kopplung zwischen Controller und Model und ermöglicht spätere Anpassungen oder Erweiterungen der Datenbeschaffung ohne Änderungen an der Controller-Logik.
 
+---
+### 8.3 Factory-Konzept zur Entkopplung der Tiers
+
+Zur Reduktion direkter Abhängigkeiten zwischen den Tiers wird ein **Factory-Konzept** eingesetzt.  
+Jeder Tier stellt eine eigene Factory bereit, über die Instanzen bzw. Zugriffspunkte auf seine Funktionalität bezogen werden.
+
+- **ControllerFactory**: wird von der View genutzt, um einen Controller-Zugriffspunkt zu erhalten.
+- **AggregatorFactory**: wird vom Controller genutzt, um einen Aggregator-Zugriffspunkt zu erhalten.
+- **WDPFactory**: wird vom Controller genutzt, um einen WeatherDataProvider-Zugriffspunkt zu erhalten.
+
+Damit ist die Nutzung eines Tiers nicht an eine direkte Instanziierung oder konkrete Implementierung gebunden.  
+Die Factory kapselt die Erzeugung bzw. Auswahl der konkreten Realisierung und stellt nach außen eine definierte Zugriffsmöglichkeit bereit.
+
+Dieses Vorgehen unterstützt insbesondere die Trennung und spätere Verteilung einzelner Tiers auf getrennte Deploymenteinheiten, da die Kopplung nicht über direkte Objektbezüge, sondern über definierte Zugangspunkte erfolgt.
+
+---
+
+### 8.4 Callback-Konzept zur asynchronen Kommunikation
+
+Die Kommunikation zwischen den Tiers erfolgt asynchron über **Callback-Objekte**, die explizit im Methodenaufruf übergeben werden.
+
+- Der aufrufende Tier stellt ein Callback-Objekt bereit, das eine fachliche Rückrufmethode definiert.
+- Dieses Callback wird als Parameter an die aufgerufene Methode übergeben.
+- Nach Abschluss der Verarbeitung ruft die aufgerufene Komponente die Callback-Methode auf und liefert das Ergebnis zurück.
+
+---
+
+### 8.5 Caching- und Zustandskonzept (Trade-off)
+
+Der WeatherDataProvider nutzt ein **lokales, pod-internes Cache-Konzept**, um wiederholte Anfragen an externe Wetter-APIs zu reduzieren.
+
+- Bei horizontaler Skalierung des WeatherDataProviders existiert der Cache pro Pod.
+- Ein geteilter, globaler Cache wird bewusst nicht eingesetzt.
+
+Daraus ergeben sich folgende Konsequenzen:
+
+- Cache-Treffer erfolgen nach dem **Best-Effort-Prinzip**.
+- Aufeinanderfolgende Anfragen können auf unterschiedliche Pods verteilt werden und dadurch unterschiedliche Cache-Zustände vorfinden.
+- Cache-Hits sind nicht garantiert, sondern opportunistisch.
+
+Diese Entscheidung stellt einen bewussten Trade-off zwischen **Architektureinfachheit** und **Cache-Effizienz** dar und ist für den gegebenen Anwendungsfall akzeptabel, da wir auch nur einen TTL = 60s haben.
 ---
 
 ## 9. Architekturentscheidungen
@@ -301,8 +343,8 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 | **NFA-01** | **Antwortzeit (Performance)**           | 95 %-Quantil der Antwortzeit (P95) ≤ 2,0 Sekunden Verarbeitung (von Eingang des HTTP-Request bis vor Absendung des HTTP-Responses) unter moderater Last (10 gleichzeitige Nutzer). |
 | **NFA-02** | **Durchsatz (Throughput)**              | Mindestens 50 Anfragen pro Minute können stabil beantwortet werden, ohne Fehlermeldungen.                                                                                          |
 | **NFA-03** | **Fehlertoleranz (Resilienz)**          | Bei Ausfall der externen Wetter-API: maximal 3 Wiederholversuche mit exponentiellem Backoff; Circuit Breaker öffnet danach für 60 Sekunden.                                        |
-| **NFA-04** | **Skalierbarkeit (Horizontal Scaling)** | Verdopplung der Fetcher-Instanzen (1 -> 2 -> 4) reduziert die durchschnittliche Verarbeitungszeit um mindestens 20 %.                                                              |
-| **NFA-05** | **Cache-Effizienz**                     | Der Fetcher-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                                                        |
+| **NFA-04** | **Skalierbarkeit (Horizontal Scaling)** | Verdopplung der WDP-Instanzen (1 -> 2 -> 4) reduziert die durchschnittliche Verarbeitungszeit um mindestens 20 %.                                                                  |
+| **NFA-05** | **Cache-Effizienz**                     | Der WDP-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                                                            |
 
 ---
 
@@ -320,35 +362,35 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 
 ### Fachliche Risiken
 
-| **Risiko**                                            | **Beschreibung**                                                                                                       |
-|-------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| **Risiko**                                               | **Beschreibung**                                                                                                               |
+|----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
 | **Qualität und Konsistenz der aggregierten Wetterdaten** | Unterschiedliche Datenmodelle der Provider (Zeitzonen, Einheiten, Auflösungen) können zu widersprüchlichen Ergebnissen führen. |
-| **Fehlerhafte fachliche Aggregationslogik**           | Falsch implementierte Aggregationsregeln (z. B. Mittelwerte, Priorisierung von Quellen) verfälschen die angezeigten Werte.    |
-| **Abhängigkeit von externen Wetter-APIs**             | Fachliche Funktionen der Applikation hängen direkt von Verfügbarkeit und Datenqualität externer Provider ab.                  |
+| **Fehlerhafte fachliche Aggregationslogik**              | Falsch implementierte Aggregationsregeln (z. B. Mittelwerte, Priorisierung von Quellen) verfälschen die angezeigten Werte.     |
+| **Abhängigkeit von externen Wetter-APIs**                | Fachliche Funktionen der Applikation hängen direkt von Verfügbarkeit und Datenqualität externer Provider ab.                   |
 
 ### Technische Risiken
 
-| **Risiko**                                            | **Beschreibung**                                                                                                      |
-|-------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| **Komplexität im Model (Business-Logik + Integration)** | Kombination aus Aggregation, Caching, Circuit-Breaker-Handling und Adaptern im Model erschwert Wartung und Tests.     |
-| **Starke Abhängigkeit der Controller von Fassade/Services** | Änderungen an Schnittstellen der Fassade oder Services können viele Controller-Endpunkte gleichzeitig betreffen.      |
-| **Unzureichende Fehler- und Edge-Case-Behandlung im UI**   | Fehlende oder inkonsistente Behandlung von Timeouts, Partial Results oder Null-Rückgaben führt zu schlechter UX.      |
-| **Testabdeckung für Adapter und Fassade**             | Hoher Aufwand für realistische Tests der Adapter- und Fassadenlogik (Mocks, Stubs) erhöht Risiko verdeckter Fehler.   |
-
+| **Risiko**                                                  | **Beschreibung**                                                                                                                                                                                    |
+|-------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Starke Abhängigkeit der Controller von Fassade/Services** | Änderungen an Schnittstellen der Fassade oder Services können viele Controller-Endpunkte gleichzeitig betreffen.                                                                                    |
+| **Unzureichende Fehler- und Edge-Case-Behandlung im UI**    | Fehlende oder inkonsistente Behandlung von Timeouts, Partial Results oder Null-Rückgaben führt zu schlechter UX.                                                                                    |
+| **Testabdeckung für Fassade**                               | Hoher Aufwand für realistische Tests der Fassadenlogik (Mocks, Stubs) erhöht Risiko verdeckter Fehler.                                                                                              |
+| **Inkonsistenter Cache bei horizontaler Skalierung**        | Durch pod-lokale Caches beim WeatherDataProvider sind Cache-Hits nicht garantiert; identische Anfragen können trotzdem beide eine API-Request auslösen, wenn zwei verschiedene Pods betroffen sind. |
+| **Begrenzte Steuerbarkeit der Cache-Trefferquote**          | Ohne zentralen Cache oder Synchronisation lässt sich die Cache-Effizienz nur eingeschränkt vorhersagen oder optimieren.                                                                             |
 ---
 
 ## 12. Glossar
 
-| Begriff         | Bedeutung                                            |
-|-----------------|------------------------------------------------------|
-| **RPC**         | Remote Procedure Calls zwischen Services             |
-| **REST-API**    | Schnittstelle zur Abfrage von Wetterdaten            |
-| **Handler**     | Zentrale Koordinationskomponente des Systems         |
-| **Aggregator**  | Service zur Ergebnisaggregation                      |
-| **Fetcher**     | Service zum Abruf externer Wetterdaten               |
-| **ICC**         | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
-| **ARC42**       | Standardisierte Architektur-Dokumentationsvorlage    |
-| **FA**          | Funktionale Anforderung                              |
-| **NFA**         | Nicht-funktionale Anforderung                        |
-| **P95**         | 95 %-Quantil (Performance-Metrik)                    |
-| **TTL**         | Time To Live (Cache-Gültigkeitsdauer)                |
+| Begriff                 | Bedeutung                                            |
+|-------------------------|------------------------------------------------------|
+| **RPC**                 | Remote Procedure Calls zwischen Services             |
+| **REST-API**            | Schnittstelle zur Abfrage von Wetterdaten            |
+| **Handler**             | Zentrale Koordinationskomponente des Systems         |
+| **Aggregator**          | Service zur Ergebnisaggregation                      |
+| **WeatherDataProvider** | Service zum Abruf externer Wetterdaten               |
+| **ICC**                 | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
+| **ARC42**               | Standardisierte Architektur-Dokumentationsvorlage    |
+| **FA**                  | Funktionale Anforderung                              |
+| **NFA**                 | Nicht-funktionale Anforderung                        |
+| **P95**                 | 95 %-Quantil (Performance-Metrik)                    |
+| **TTL**                 | Time To Live (Cache-Gültigkeitsdauer)                |

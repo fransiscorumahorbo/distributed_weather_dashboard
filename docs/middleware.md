@@ -161,12 +161,12 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Level 2:
 
-| Baustein               | Beschreibung                                                                                                                                                 |
-|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **RPCClientStub**         | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt |
-| **RPCSkeleton**           | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt    |
-| **RpcMessage**         | Datenstruktur zur Repräsentation eines Funktionsaufrufs in der RPC Middleware.                                                                               |
-| **HTTPClientStub**       | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Enthält eine Liste von APIs und erstellt aus Funktionsaufrufen einen HTTP-Request und wandelt die Response in ein einheitliches Datenobjekt um. |                                                                                                  |
+| Baustein                | Beschreibung                                                                                                                                                                                                      |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **RPCClientStub**       | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt                                                      |
+| **RPCSkeleton**         | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt                                                         |
+| **RpcMessage**          | Datenstruktur zur Repräsentation eines Funktionsaufrufs in der RPC Middleware.                                                                                                                                    |
+| **HTTPClientStub**      | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Enthält eine Liste von APIs und erstellt aus Funktionsaufrufen einen HTTP-Request und wandelt die Response in ein einheitliches Datenobjekt um.    |                                                                                                  |
 | **CircuitBreaker**      | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                         |
 | **HTTPServerStub**      | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. |
 
