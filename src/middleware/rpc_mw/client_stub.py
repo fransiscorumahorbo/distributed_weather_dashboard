@@ -18,7 +18,7 @@ class ClientStub:
         self.host = host
         self.port = port
 
-    def send_request_with_ack_retry(
+    def invoke(
         self,
         *,
         correlation_id: str,
