@@ -1,199 +1,185 @@
-# src/middleware/rpc_mw/skeleton.py
 from __future__ import annotations
 
-import logging
-import socketserver
+import socket
 import threading
-from dataclasses import is_dataclass, asdict
+import time
+import logging
 from typing import Any, Callable, Dict, Optional
 
-from client_stub import ClientStub
-from rpc_messages import RpcRequest, RpcResponse, RpcCallback, CallbackAddress, dumps_line, loads_line
+from rpc_protocol import RpcMessage, RpcAck, RpcError
+
+log = logging.getLogger("RPC_Skeleton")
 
 
-RequestHandlerFn = Callable[[str, Dict[str, Any]], Any]
-CallbackHandlerFn = Callable[[str, Any, Optional[str]], None]
+class _SeenMessageCache:
+    """
+    Dedupe für Retries (message_id).
+    TTL reicht: "kurz" genügt (z.B. 60s).
+    """
+    def __init__(self, ttl_s: int = 60) -> None:
+        self._ttl_s = ttl_s
+        self._lock = threading.Lock()
+        self._seen: Dict[str, float] = {}  # message_id -> expire_ts
+
+    def seen(self, message_id: str) -> bool:
+        now = time.time()
+        with self._lock:
+            self._cleanup_locked(now)
+            return message_id in self._seen
+
+    def mark(self, message_id: str) -> None:
+        now = time.time()
+        with self._lock:
+            self._cleanup_locked(now)
+            self._seen[message_id] = now + self._ttl_s
+
+    def _cleanup_locked(self, now: float) -> None:
+        dead = [mid for mid, exp in self._seen.items() if exp <= now]
+        for mid in dead:
+            self._seen.pop(mid, None)
 
 
 class Skeleton:
     """
-    Server-seitige RPC Middleware.
-    - nimmt REQUEST an
-    - sendet sofort RESPONSE (ACK)
-    - führt Methode in Background-Thread aus
-    - sendet Ergebnis später als CALLBACK an reply_to
+    Server-seitige Middleware:
+    - empfängt REQUEST oder CALLBACK
+    - sendet sofort ACK (oder ERROR)
+    - ruft registrierte Callables auf (void), aber NICHT als Response!
+      => Ergebnis geht später über CALLBACK (von der Application via ClientStub)
     """
 
-    def __init__(
-        self,
-        host: str,
-        port: int,
-        client_stub: Optional[ClientStub] = None,
-    ) -> None:
+    def __init__(self, host: str, port: int) -> None:
         self._host = host
         self._port = port
-        self._log = logging.getLogger(self.__class__.__name__)
+        self._registry: Dict[str, Callable[[RpcMessage], None]] = {}
+        self._server_socket: Optional[socket.socket] = None
+        self._running = False
+        self._seen = _SeenMessageCache(ttl_s=60)
 
-        self._registry: Dict[str, RequestHandlerFn] = {}
-        self._on_callback: Optional[CallbackHandlerFn] = None
-
-        self._client = client_stub or ClientStub()
-        self._server: Optional[socketserver.ThreadingTCPServer] = None
-        self._thread: Optional[threading.Thread] = None
-
-    # ----------------------------
-    # Registration
-    # ----------------------------
-
-    def register(self, method_name: str, fn: RequestHandlerFn) -> None:
+    def register(self, method_name: str, fn: Callable[[RpcMessage], None]) -> None:
         """
-        fn(correlation_id, args_dict) -> result
-        result wird später per CALLBACK zurückgeschickt.
+        ApplicationStub registriert hier void-Funktionen.
+
+        fn bekommt die komplette RpcMessage:
+          - msg.args (bei REQUEST)
+          - msg.payload (bei CALLBACK)
+          - msg.callback (bei REQUEST)
+          - correlation_id etc.
         """
         self._registry[method_name] = fn
-        self._log.info("Registered method: %s", method_name)
-
-    def register_callback_handler(self, fn: CallbackHandlerFn) -> None:
-        """
-        Wenn dieses Skeleton auch CALLBACKs empfangen soll (für den Caller-Pod):
-        fn(correlation_id, payload, error)
-        """
-        self._on_callback = fn
-        self._log.info("Registered callback handler")
-
-    # ----------------------------
-    # Lifecycle
-    # ----------------------------
+        log.info("[Skeleton] registered method=%s", method_name)
 
     def start(self) -> None:
-        if self._server is not None:
-            return
+        self._running = True
+        self._server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._server_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._server_socket.bind((self._host, self._port))
+        self._server_socket.listen(50)
 
-        skel = self
+        log.info("[Skeleton] listening on %s:%d", self._host, self._port)
 
-        class Handler(socketserver.StreamRequestHandler):
-            def handle(self) -> None:
-                try:
-                    line = self.rfile.readline().decode("utf-8")
-                    if not line:
-                        return
-
-                    msg = loads_line(line)
-
-                    # REQUEST: sofort ACK, dann async ausführen + callback
-                    if isinstance(msg, RpcRequest):
-                        skel._handle_request(msg, self.wfile)
-                        return
-
-                    # CALLBACK: an lokalen callback-handler weiterreichen
-                    if isinstance(msg, RpcCallback):
-                        skel._handle_callback(msg, self.wfile)
-                        return
-
-                    # RESPONSE wird serverseitig normalerweise nicht empfangen
-                    skel._log.warning("Unexpected message type: %s", type(msg))
-
-                except Exception as exc:
-                    skel._log.exception("Skeleton handler error: %s", exc)
-
-        class ThreadingServer(socketserver.ThreadingTCPServer):
-            allow_reuse_address = True
-
-        self._server = ThreadingServer((self._host, self._port), Handler)
-
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
-        self._thread.start()
-
-        self._log.info("Skeleton started on %s:%s", self._host, self._port)
+        while self._running:
+            try:
+                conn, addr = self._server_socket.accept()
+                t = threading.Thread(target=self._handle_client, args=(conn, addr), daemon=True)
+                t.start()
+            except OSError:
+                # socket closed
+                break
 
     def stop(self) -> None:
-        if self._server is None:
-            return
-        self._server.shutdown()
-        self._server.server_close()
-        self._server = None
-        self._log.info("Skeleton stopped")
+        self._running = False
+        if self._server_socket:
+            try:
+                self._server_socket.close()
+            except Exception:
+                pass
 
-    # ----------------------------
+    # -----------------------------
     # Internals
-    # ----------------------------
+    # -----------------------------
 
-    def _handle_request(self, req: RpcRequest, wfile) -> None:
-        corr = req.correlation_id
-        method = req.method
-        args = req.args or {}
-
-        self._log.info("[%s] REQUEST received method=%s", corr, method)
-
-        fn = self._registry.get(method)
-        if fn is None:
-            resp = RpcResponse(correlation_id=corr, ack=False, error=f"method not found: {method}")
-            wfile.write(dumps_line(resp).encode("utf-8"))
-            wfile.flush()
-            self._log.warning("[%s] method not found: %s", corr, method)
-            return
-
-        # ACK sofort zurück (damit Caller nicht blockiert)
-        resp = RpcResponse(correlation_id=corr, ack=True, error=None)
-        wfile.write(dumps_line(resp).encode("utf-8"))
-        wfile.flush()
-        self._log.info("[%s] ACK sent", corr)
-
-        # Danach: Business-Logik async ausführen + callback pushen
-        t = threading.Thread(
-            target=self._execute_and_callback,
-            args=(corr, fn, args, req.reply_to),
-            daemon=True,
-        )
-        t.start()
-
-    def _execute_and_callback(
-        self,
-        correlation_id: str,
-        fn: RequestHandlerFn,
-        args: Dict[str, Any],
-        reply_to: Optional[CallbackAddress],
-    ) -> None:
-        # Wenn kein reply_to angegeben ist, kann man trotzdem rechnen,
-        # aber man weiß nicht wohin pushen -> loggen.
+    def _handle_client(self, conn: socket.socket, addr: Any) -> None:
         try:
-            self._log.info("[%s] executing method...", correlation_id)
-            result = fn(correlation_id, args)
-            payload = self._normalize(result)
-
-            if reply_to is None:
-                self._log.warning("[%s] finished but no reply_to -> cannot callback", correlation_id)
+            line = self._recv_line(conn)
+            if not line:
                 return
 
-            self._client.send_callback(reply_to, correlation_id, payload=payload, error=None)
-            self._log.info("[%s] callback sent", correlation_id)
+            msg = RpcMessage.from_json_line(line)
+            log.info(
+                "[%s] RX %s method=%s message_id=%s from=%s",
+                msg.correlation_id, msg.msg_type, msg.method, msg.message_id, addr
+            )
+
+            # Dedupe: falls retry => nur ACK, nicht nochmal ausführen
+            if self._seen.seen(msg.message_id):
+                ack = RpcAck(msg_type="ACK", correlation_id=msg.correlation_id, message_id=msg.message_id)
+                conn.sendall(ack.to_json_line().encode("utf-8"))
+                log.info("[%s] DUPLICATE message_id=%s -> ACK only", msg.correlation_id, msg.message_id)
+                return
+
+            # mark as seen
+            self._seen.mark(msg.message_id)
+
+            # method exists?
+            fn = self._registry.get(msg.method)
+            if fn is None:
+                err = RpcError(
+                    msg_type="ERROR",
+                    correlation_id=msg.correlation_id,
+                    message_id=msg.message_id,
+                    error=f"Method not found: {msg.method}",
+                )
+                conn.sendall(err.to_json_line().encode("utf-8"))
+                log.warning("[%s] method not found: %s", msg.correlation_id, msg.method)
+                return
+
+            # Immediately ACK
+            ack = RpcAck(msg_type="ACK", correlation_id=msg.correlation_id, message_id=msg.message_id)
+            conn.sendall(ack.to_json_line().encode("utf-8"))
+            log.info("[%s] TX ACK message_id=%s", msg.correlation_id, msg.message_id)
+
+            # Execute void method asynchronously (don’t block caller)
+            threading.Thread(
+                target=self._safe_invoke,
+                args=(fn, msg),
+                daemon=True
+            ).start()
 
         except Exception as exc:
-            self._log.exception("[%s] execution failed: %s", correlation_id, exc)
-            if reply_to is not None:
-                try:
-                    self._client.send_callback(reply_to, correlation_id, payload=None, error=str(exc))
-                except Exception:
-                    self._log.exception("[%s] callback send failed", correlation_id)
-
-    def _handle_callback(self, cb: RpcCallback, wfile) -> None:
-        corr = cb.correlation_id
-        self._log.info("[%s] CALLBACK received error=%s", corr, bool(cb.error))
-
-        # Optional: ACK auf CALLBACK (ihr könnt das weglassen; hier senden wir keins)
-        if self._on_callback is not None:
+            # If something blows up before ACK, try to ERROR
             try:
-                self._on_callback(corr, cb.payload, cb.error)
-            except Exception as exc:
-                self._log.exception("[%s] on_callback failed: %s", corr, exc)
+                # best-effort parse correlation/message ids
+                import json
+                raw = json.loads(line) if "line" in locals() else {}
+                corr = str(raw.get("correlation_id", ""))
+                mid = str(raw.get("message_id", ""))
+                err = RpcError(msg_type="ERROR", correlation_id=corr, message_id=mid, error=str(exc))
+                conn.sendall(err.to_json_line().encode("utf-8"))
+            except Exception:
+                pass
+            log.exception("client handling failed: %s", exc)
+        finally:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
-    def _normalize(self, obj: Any) -> Any:
-        if obj is None:
-            return None
-        if is_dataclass(obj):
-            return asdict(obj)
-        if isinstance(obj, dict):
-            return {k: self._normalize(v) for k, v in obj.items()}
-        if isinstance(obj, list):
-            return [self._normalize(x) for x in obj]
-        return obj
+    def _safe_invoke(self, fn: Callable[[RpcMessage], None], msg: RpcMessage) -> None:
+        try:
+            fn(msg)  # void
+        except Exception as exc:
+            # Wichtig: hier wird NICHT das Ergebnis zurückgeschickt.
+            # Fehlerbehandlung passiert in der Application.
+            log.exception("[%s] method=%s crashed: %s", msg.correlation_id, msg.method, exc)
+
+    def _recv_line(self, conn: socket.socket) -> str:
+        buf = bytearray()
+        while True:
+            ch = conn.recv(1)
+            if not ch:
+                break
+            if ch == b"\n":
+                break
+            buf.extend(ch)
+        return buf.decode("utf-8", errors="replace")
