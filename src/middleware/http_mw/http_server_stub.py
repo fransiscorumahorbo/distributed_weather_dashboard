@@ -214,4 +214,5 @@ class HttpServerStub:
         Startet den HTTP-Server (Middleware).
         """
         log.info("Starting HTTP_Server_Stub on %s:%d", self._host, self._port)
-        self._app.run(debug=True, host=self._host, port=self._port)
+        debug = os.getenv("FLASK_DEBUG", "0") == "1"
+        self._app.run(debug=debug, use_reloader=False, host=self._host, port=self._port)
