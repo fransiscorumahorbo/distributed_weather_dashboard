@@ -7,7 +7,7 @@ import os
 import requests
 from urllib.parse import quote
 
-from src.dto.dto import WeatherDataDTO
+from src.contracts.dto import WeatherDataDTO
 from src.middleware.http_mw.circuit_breaker import CircuitBreaker, CircuitBreakerConfig, CircuitOpenError
 
 
@@ -88,11 +88,11 @@ class HttpClientStub:
 
         try:
             if provider_id == 1:
-                return self._invoke_open_meteo(request_id, provider, city, country, lat, lon)
+                return self._invoke_open_meteo(request_id, provider, city, country, lat, lon, local_date)
             if provider_id == 2:
                 return self._invoke_bright_sky(request_id, provider, city, country, lat, lon, timezone, local_date)
             if provider_id == 3:
-                return self._invoke_weatherapi(request_id, provider, city, country, lat, lon)
+                return self._invoke_weatherapi(request_id, provider, city, country, lat, lon, local_date)
 
             return None
 
@@ -114,7 +114,8 @@ class HttpClientStub:
         city: str,
         country: str,
         lat: float,
-        lon: float
+        lon: float,
+        local_date: str
     ) -> Optional[WeatherDataDTO]:
         # Open-Meteo kann timezone=auto, aber wir geben trotzdem timezone weiter wenn vorhanden
         tz_param = "auto"
@@ -149,6 +150,7 @@ class HttpClientStub:
             temperature=self._ensure_len24_float(temp),
             humidity=self._ensure_len24_float(hum),
             precipitation=self._ensure_len24_float(prec),
+            local_date=local_date,
         )
         return dto
 
@@ -205,6 +207,7 @@ class HttpClientStub:
             temperature=self._ensure_len24_float(temp),
             humidity=self._ensure_len24_float(hum),
             precipitation=self._ensure_len24_float(prec),
+            local_date=local_date,
         )
         return dto
 
@@ -215,7 +218,8 @@ class HttpClientStub:
         city: str,
         country: str,
         lat: float,
-        lon: float
+        lon: float,
+        local_date: str,
     ) -> Optional[WeatherDataDTO]:
         if not self._weatherapi_key:
             self._log.error("[%s] WEATHERAPI_KEY env var missing -> cannot call WeatherAPI.com", request_id)
@@ -265,6 +269,7 @@ class HttpClientStub:
             temperature=self._ensure_len24_float(temp),
             humidity=self._ensure_len24_float(hum),
             precipitation=self._ensure_len24_float(prec),
+            local_date=local_date,
         )
         return dto
 

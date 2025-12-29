@@ -31,6 +31,7 @@ class AssetBundle:
     script_js: bytes
     style_css: bytes
     worldcities_csv: bytes
+    result_js: bytes
 
 
 @dataclass(frozen=True)
@@ -110,7 +111,7 @@ class HttpServerStub:
 
     def _parse_cities_csv(self, csv_bytes: bytes) -> List[dict]:
         """
-        CSV Bytes -> Liste von dicts für Autocomplete (city, country, lat, lon).
+        CSV Bytes -> Liste von dicts für Autocomplete (city, country).
         """
         cities: List[dict] = []
         text = csv_bytes.decode("utf-8", errors="replace").splitlines()
@@ -118,15 +119,11 @@ class HttpServerStub:
         for row in reader:
             city = row.get("city")
             country = row.get("country")
-            lat = row.get("lat")
-            lon = row.get("lng")
-            if city and country and lat and lon:
+            if city and country :
                 try:
                     cities.append({
                         "city": city,
                         "country": country,
-                        "lat": float(lat),
-                        "lon": float(lon),
                     })
                 except ValueError:
                     # ignore invalid lines
@@ -151,6 +148,12 @@ class HttpServerStub:
             log.info("GET /static/script.js (static)")
             bundle = self._ensure_assets_loaded()
             return Response(bundle.script_js, status=200, mimetype="text/javascript")
+
+        @app.get("/static/result.js")
+        def result_js() -> Response:
+            log.info("GET /static/result.js (static)")
+            bundle = self._ensure_assets_loaded()
+            return Response(bundle.result_js, status=200, mimetype="text/javascript")
 
         @app.get("/static/style.css")
         def style_css() -> Response:
