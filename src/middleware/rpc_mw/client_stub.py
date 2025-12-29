@@ -1,155 +1,217 @@
-# src/middleware/rpc_mw/client_stub.py
 from __future__ import annotations
 
-import logging
 import socket
+import time
 import uuid
-from dataclasses import is_dataclass, asdict
+import logging
 from typing import Any, Dict, Optional
 
-from rpc_messages import RpcRequest, RpcResponse, RpcCallback, CallbackAddress, dumps_line, loads_line
+from .rpc_protocol import RpcMessage, RpcAck, RpcError, CallbackSpec
+
+log = logging.getLogger("RPC_ClientStub")
+
+
+class AckTimeout(RuntimeError):
+    pass
+
+
+class RpcRemoteError(RuntimeError):
+    pass
 
 
 class ClientStub:
     """
-    Client-seitige RPC Middleware.
-    - sendet REQUEST
-    - wartet auf RESPONSE (ACK) und resendet bei fehlendem ACK
-    - kann CALLBACK an ein reply_to schicken (für asynchrones Ergebnis)
+    Client-seitige Middleware:
+    - sendet REQUEST oder CALLBACK an ein Skeleton (host/port)
+    - wartet IMMER auf ACK (oder ERROR)
+    - bei fehlendem ACK: Retry + dedupe über message_id
     """
 
     def __init__(
         self,
-        ack_timeout_s: float = 0.4,
-        ack_retries: int = 2,
-        connect_timeout_s: float = 0.4,
+        default_timeout_s: float = 1.0,
+        max_retries: int = 2,
+        backoff_s: float = 0.2,
     ) -> None:
-        self._log = logging.getLogger(self.__class__.__name__)
-        self._ack_timeout_s = ack_timeout_s
-        self._ack_retries = ack_retries
-        self._connect_timeout_s = connect_timeout_s
+        self._timeout_s = default_timeout_s
+        self._max_retries = max_retries
+        self._backoff_s = backoff_s
 
-    # ----------------------------
-    # Public API
-    # ----------------------------
+    # -----------------------------
+    # High-level: REQUEST
+    # -----------------------------
 
     def invoke(
-        self,
-        host: str,
-        port: int,
-        method: str,
-        args: Optional[Dict[str, Any]] = None,
-        correlation_id: Optional[str] = None,
-        reply_to: Optional[CallbackAddress] = None,
-    ) -> RpcResponse:
-        """
-        Sendet REQUEST und erwartet nur ACK (RpcResponse).
-        Wenn kein ACK kommt -> resend (ack_retries).
-        """
-        corr = correlation_id or str(uuid.uuid4())
-        payload_args = self._normalize(args)
-
-        req = RpcRequest(
-            correlation_id=corr,
+            self,
+            target_host: str,
+            target_port: int,
+            correlation_id: str,
+            method: str,
+            args: dict,
+            callback: CallbackSpec,
+    ) -> RpcAck:
+        # invoke = REQUEST senden + ACK abwarten
+        return self.send_request(
+            target_host=target_host,
+            target_port=target_port,
+            correlation_id=correlation_id,
             method=method,
-            args=payload_args,
-            reply_to=reply_to,
+            args=args,
+            callback=callback,
         )
 
-        last_error: Optional[str] = None
+    def send_request(
+        self,
+        *,
+        target_host: str,
+        target_port: int,
+        correlation_id: str,
+        method: str,
+        args: Dict[str, Any],
+        callback: CallbackSpec,
+    ) -> RpcAck:
+        """
+        REQUEST ist void => es kommt nur ACK/ERROR zurück.
+        """
+        msg = RpcMessage(
+            msg_type="REQUEST",
+            correlation_id=correlation_id,
+            message_id=str(uuid.uuid4()),
+            method=method,
+            args=args,
+            callback=callback,
+        )
+        return self._send_with_ack(target_host, target_port, msg)
 
-        for attempt in range(self._ack_retries + 1):
-            try:
-                self._log.info("[%s] RPC invoke -> %s:%s method=%s attempt=%d",
-                               corr, host, port, method, attempt + 1)
+    # -----------------------------
+    # High-level: CALLBACK
+    # -----------------------------
 
-                resp = self._send_and_wait_ack(host, port, req)
-
-                if not resp.ack:
-                    # ACK kam, aber negativ (Method not found etc.)
-                    self._log.warning("[%s] RPC negative ACK error=%s", corr, resp.error)
-                else:
-                    self._log.info("[%s] RPC ACK received", corr)
-
-                return resp
-
-            except TimeoutError:
-                last_error = "ACK timeout"
-                self._log.warning("[%s] %s (resend)", corr, last_error)
-
-            except OSError as exc:
-                last_error = f"socket error: {exc}"
-                self._log.warning("[%s] %s (resend)", corr, last_error)
-
-        # nach allen Versuchen kein ACK
-        return RpcResponse(correlation_id=corr, ack=False, error=last_error or "no ACK")
+    def invoke_callback(
+            self,
+            *,
+            target_host: str,
+            target_port: int,
+            correlation_id: str,
+            callback_method: str,
+            payload: Any,
+    ) -> RpcAck:
+        # invoke_callback = CALLBACK senden + ACK abwarten
+        return self.send_callback(
+            target_host=target_host,
+            target_port=target_port,
+            correlation_id=correlation_id,
+            callback_method=callback_method,
+            payload=payload,
+        )
 
     def send_callback(
         self,
-        reply_to: CallbackAddress,
+        *,
+        target_host: str,
+        target_port: int,
         correlation_id: str,
-        payload: Optional[Any] = None,
-        error: Optional[str] = None,
-    ) -> None:
+        callback_method: str,
+        payload: Any,
+    ) -> RpcAck:
         """
-        Push-Ergebnis an den ursprünglichen Caller (CALLBACK).
-        Kein ACK nötig (ihr könntet es ergänzen, aber meist reicht "fire-and-forget").
+        CALLBACK an Skeleton des ursprünglichen Senders.
         """
-        cb = RpcCallback(correlation_id=correlation_id, payload=self._normalize(payload), error=error)
+        msg = RpcMessage(
+            msg_type="CALLBACK",
+            correlation_id=correlation_id,
+            message_id=str(uuid.uuid4()),
+            method=callback_method,
+            payload=payload,
+        )
+        return self._send_with_ack(target_host, target_port, msg)
 
-        self._log.info("[%s] RPC CALLBACK -> %s:%s error=%s",
-                       correlation_id, reply_to.host, reply_to.port, bool(error))
+    # -----------------------------
+    # Core transport: send + wait ACK
+    # -----------------------------
 
-        self._send_one_way(reply_to.host, reply_to.port, cb)
+    def _send_with_ack(self, host: str, port: int, msg: RpcMessage) -> RpcAck:
+        last_err: Optional[Exception] = None
 
-    # ----------------------------
-    # Internal helpers
-    # ----------------------------
+        for attempt in range(self._max_retries + 1):
+            try:
+                if attempt > 0:
+                    time.sleep(self._backoff_s * attempt)
 
-    def _send_and_wait_ack(self, host: str, port: int, req: RpcRequest) -> RpcResponse:
-        data = dumps_line(req).encode("utf-8")
+                log.info(
+                    "[%s] SEND %s method=%s message_id=%s attempt=%d/%d -> %s:%d",
+                    msg.correlation_id, msg.msg_type, msg.method, msg.message_id,
+                    attempt + 1, self._max_retries + 1, host, port
+                )
 
-        with socket.create_connection((host, port), timeout=self._connect_timeout_s) as s:
-            s.settimeout(self._ack_timeout_s)
-            s.sendall(data)
+                with socket.create_connection((host, port), timeout=self._timeout_s) as s:
+                    s.settimeout(self._timeout_s)
 
-            # Wir erwarten genau eine Zeile RESPONSE (ACK)
-            line = self._recv_line(s)
-            msg = loads_line(line)
+                    # send
+                    data = msg.to_json_line().encode("utf-8")
+                    s.sendall(data)
 
-            if not isinstance(msg, RpcResponse):
-                raise RuntimeError(f"Expected RpcResponse, got {type(msg)}")
+                    # receive ACK/ERROR (one line)
+                    line = self._recv_line(s)
+                    if not line:
+                        raise AckTimeout("No ACK received (empty response)")
 
-            return msg
+                    # parse based on msg_type field
+                    obj = self._parse_ack_or_error(line)
+                    if isinstance(obj, RpcError):
+                        raise RpcRemoteError(obj.error)
 
-    def _send_one_way(self, host: str, port: int, msg_obj: Any) -> None:
-        data = dumps_line(msg_obj).encode("utf-8")
-        with socket.create_connection((host, port), timeout=self._connect_timeout_s) as s:
-            s.settimeout(self._connect_timeout_s)
-            s.sendall(data)
+                    # ACK
+                    ack: RpcAck = obj
+                    log.info(
+                        "[%s] GOT ACK message_id=%s",
+                        ack.correlation_id, ack.message_id
+                    )
+                    return ack
 
-    def _recv_line(self, s: socket.socket) -> str:
+            except (socket.timeout, AckTimeout) as exc:
+                last_err = exc
+                log.warning(
+                    "[%s] ACK TIMEOUT for message_id=%s (attempt %d/%d)",
+                    msg.correlation_id, msg.message_id, attempt + 1, self._max_retries + 1
+                )
+                # retry
+            except RpcRemoteError as exc:
+                # Remote ERROR => nicht retryen (typisch)
+                log.error("[%s] REMOTE ERROR: %s", msg.correlation_id, exc)
+                raise
+            except Exception as exc:
+                last_err = exc
+                log.exception("[%s] SEND FAILED: %s", msg.correlation_id, exc)
+                # retry (optional)
+
+        raise AckTimeout(
+            f"ACK not received after retries. last_error={last_err}"
+        )
+
+    def _recv_line(self, sock: socket.socket) -> str:
         buf = bytearray()
         while True:
-            chunk = s.recv(1)
-            if not chunk:
-                raise TimeoutError("connection closed before newline")
-            if chunk == b"\n":
-                return buf.decode("utf-8")
-            buf.extend(chunk)
+            ch = sock.recv(1)
+            if not ch:
+                break
+            if ch == b"\n":
+                break
+            buf.extend(ch)
+        return buf.decode("utf-8", errors="replace")
 
-    def _normalize(self, obj: Any) -> Any:
-        """
-        Macht Args/DTOs JSON-serialisierbar.
-        - dataclass -> dict
-        - dict/list/str/float/... bleiben
-        """
-        if obj is None:
-            return None
-        if is_dataclass(obj):
-            return asdict(obj)
-        if isinstance(obj, dict):
-            return {k: self._normalize(v) for k, v in obj.items()}
-        if isinstance(obj, list):
-            return [self._normalize(x) for x in obj]
-        return obj
+    def _parse_ack_or_error(self, line: str) -> RpcAck | RpcError:
+        import json
+        raw = json.loads(line)
+        t = raw.get("msg_type")
+        if t == "ACK":
+            return RpcAck(**raw)
+        if t == "ERROR":
+            return RpcError(**raw)
+        # unexpected
+        return RpcError(
+            msg_type="ERROR",
+            correlation_id=str(raw.get("correlation_id", "")),
+            message_id=str(raw.get("message_id", "")),
+            error=f"Unexpected response type: {t}",
+        )
