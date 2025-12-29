@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <title>Weather Results</title>
-  <link rel="stylesheet" href="../static/style.css">
-  <script defer src="../static/result.js"></script>
+
+  <link rel="stylesheet" href="/static/style.css">
+
+  <script defer src="/static/script.js"></script>
 </head>
 <body>
   <h1>Weather for {{ data.city }}, {{ data.country }}</h1>
-  <p>{{ data.date }}</p>
+  <p>Date (local): {{ data.local_date }}</p>
 
   <!-- Toggle Switch -->
   <div class="toggle-container">
@@ -30,18 +32,26 @@
       </tr>
     </thead>
     <tbody>
-      <tr><td>Temperature (°C)</td>{% for t in data.temperature %}<td>{{ t }}</td>{% endfor %}</tr>
-      <tr><td>Humidity (%)</td>{% for h in data.humidity %}<td>{{ h }}</td>{% endfor %}</tr>
-      <tr><td>Precipitation (mm)</td>{% for p in data.precipitation %}<td>{{ p }}</td>{% endfor %}</tr>
+      <tr>
+        <td>Temperature (°C)</td>
+        {% for t in data.temperature %}<td>{{ t }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Humidity (%)</td>
+        {% for h in data.humidity %}<td>{{ h }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Precipitation (mm)</td>
+        {% for p in data.precipitation %}<td>{{ p }}</td>{% endfor %}
+      </tr>
     </tbody>
   </table>
 
   <div class="meta">
     <p><b>Sources:</b> {{ data.sources | join(', ') }}</p>
     <p><b>Partial Result:</b> {{ data.partial }}</p>
-    <p><b>Timestamp:</b> {{ data.timestamp }}</p>
   </div>
 
-  <a href="{{ url_for('index') }}">← Back to Home</a>
+  <a href="/">← Back to Home</a>
 </body>
 </html>

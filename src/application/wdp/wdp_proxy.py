@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Optional
-from src.dto.dto import WeatherDataDTO, WeatherRequestDTO
+from src.contracts.dto import WeatherDataDTO, WeatherRequestDTO
 
 class IWDPProxy(ABC):
     @abstractmethod
