@@ -56,11 +56,11 @@ class HttpServerStub:
     WICHTIG: request_id wird NUR für /weather erzeugt.
     """
 
-    def __init__(self, host: str = "0.0.0.0", port: int = 5001):
+    def __init__(self):
         self._registry: Dict[str, Callable[..., Any]] = {}
         self._app = Flask(__name__)
-        self._host = host
-        self._port = port
+        self._host = os.getenv("HTTP_HOST", "0.0.0.0")
+        self._port = int(os.getenv("HTTP_PORT", "5001"))
 
         # Assets werden einmalig gecached, sobald sie das erste Mal angefordert werden.
         self._asset_cache: Optional[AssetBundle] = None
@@ -157,12 +157,6 @@ class HttpServerStub:
             log.info("GET /static/style.css (static)")
             bundle = self._ensure_assets_loaded()
             return Response(bundle.style_css, status=200, mimetype="text/css")
-
-        @app.get("/data/worldcities.csv")
-        def worldcities() -> Response:
-            log.info("GET /data/worldcities.csv (static)")
-            bundle = self._ensure_assets_loaded()
-            return Response(bundle.worldcities_csv, status=200, mimetype="text/csv")
 
         @app.get("/autocomplete")
         def autocomplete() -> Response:
