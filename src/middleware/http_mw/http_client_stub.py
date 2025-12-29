@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Dict, List, Optional, Callable, Any
+from typing import Dict, List, Optional, Any
 import logging
 import os
 import requests
-
-from zoneinfo import ZoneInfo
+from urllib.parse import quote
 
 from src.dto.dto import WeatherDataDTO
 from src.middleware.http_mw.circuit_breaker import CircuitBreaker, CircuitBreakerConfig, CircuitOpenError
@@ -50,7 +48,7 @@ class HttpClientStub:
             3: ProviderConfig(3, "WeatherAPI.com", "http://api.weatherapi.com"),
         }
 
-        # CircuitBreaker pro Provider-State intern (siehe deine Anforderung)
+        # CircuitBreaker pro Provider-State intern
         self._cb = circuit_breaker or CircuitBreaker(
             CircuitBreakerConfig(
                 max_retries=3,
@@ -60,7 +58,6 @@ class HttpClientStub:
             )
         )
 
-        # WeatherAPI Key: lieber aus ENV, sonst fallback auf hardcoded (nicht empfohlen)
         self._weatherapi_key = os.getenv("WEATHERAPI_KEY", "").strip()
 
     # --------------------------------------------------------------------- #
@@ -127,7 +124,7 @@ class HttpClientStub:
             f"?latitude={lat}"
             f"&longitude={lon}"
             f"&hourly=temperature_2m,relative_humidity_2m,precipitation"
-            f"&timezone={requests.utils.quote(tz_param)}"
+            f"&timezone={quote(tz_param)}"
             f"&forecast_days=1"
         )
 
@@ -177,7 +174,7 @@ class HttpClientStub:
             f"?date={local_date}"
             f"&lat={lat}"
             f"&lon={lon}"
-            f"&tz={requests.utils.quote(tz)}"
+            f"&tz={quote(tz)}"
         )
 
         def http_call() -> requests.Response:
