@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Optional
 
-from src.contracts.dto import AggregatedDTO
+from src.contracts.dto import AggregatedDTO, WeatherDataDTO, WeatherRequestDTO
 
 
 class IViewCallback(ABC):
@@ -57,3 +57,9 @@ class IController(ABC):
         Rückgabe erfolgt später über callback.on_aggregated_weather_ready(...).
         """
         raise NotImplementedError
+
+
+class IWDP(ABC):
+    @abstractmethod
+    def get_weather(self, request: WeatherRequestDTO, request_id: str, api_id: int) -> Optional[WeatherDataDTO]:
+        pass
