@@ -3,15 +3,10 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Optional
 import logging
-from src.dto.dto import WeatherDataDTO, WeatherRequestDTO
+from src.contracts.dto import WeatherDataDTO, WeatherRequestDTO
 from cache import ICache, CacheKey
+from src.contracts.interfaces import IWDP
 from wdp_proxy import IWDPProxy
-
-
-class IWDP(ABC):
-    @abstractmethod
-    def get_weather(self, request: WeatherRequestDTO, request_id: str, api_id: int) -> Optional[WeatherDataDTO]:
-        pass
 
 
 class WDPHandler(IWDP):

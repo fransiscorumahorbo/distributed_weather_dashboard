@@ -2,7 +2,7 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from src.dto.dto import WeatherDataDTO, WeatherRequestDTO
+from src.contracts.dto import WeatherDataDTO, WeatherRequestDTO
 from src.application.wdp.wdp_proxy import IWDPProxy
 from src.middleware.http_mw.http_client_stub import HttpClientStub
 
