@@ -2,6 +2,25 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List
 
+@dataclass(frozen=True)
+class AggregatedDTO:
+    """
+    Aggregiertes Ergebnis, das an Controller/View zurückgeht.
+    """
+    city: str
+    country: str
+
+    # Nur das lokale Datum der Stadt (vom Aggregator berechnet)
+    local_date: str                 # z.B. "2025-12-29"
+
+    time: List[str]                 # Länge 24
+    temperature: List[float]        # Länge 24
+    humidity: List[float]           # Länge 24
+    precipitation: List[float]      # Länge 24
+
+    sources: List[str]              # Quellen, die eingegangen sind
+    partial: bool                   # true, wenn mindestens ein Provider fehlte/partial war
+
 
 @dataclass(frozen=True)
 class WeatherDataDTO:
@@ -17,6 +36,7 @@ class WeatherDataDTO:
     temperature: List[float]        # 24 Werte
     humidity: List[float]           # 24 Werte
     precipitation: List[float]      # 24 Werte
+    local_date: str  # z.B. "2025-12-29"
 
 
 @dataclass(frozen=True)
