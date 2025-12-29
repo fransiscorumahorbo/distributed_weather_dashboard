@@ -308,5 +308,4 @@ def test_callback_late_or_unknown_request_id_is_ignored(view_module, fake_view_f
 # Optional: run this file directly
 # -----------------------------------------
 if __name__ == "__main__":
-    import sys
     raise SystemExit(pytest.main(["-q", __file__]))
