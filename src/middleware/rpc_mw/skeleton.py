@@ -6,7 +6,7 @@ import time
 import logging
 from typing import Any, Callable, Dict, Optional
 
-from rpc_protocol import RpcMessage, RpcAck, RpcError
+from .rpc_protocol import RpcMessage, RpcAck, RpcError
 
 log = logging.getLogger("RPC_Skeleton")
 

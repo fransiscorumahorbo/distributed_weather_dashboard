@@ -6,7 +6,7 @@ import uuid
 import logging
 from typing import Any, Dict, Optional
 
-from rpc_protocol import RpcMessage, RpcAck, RpcError, CallbackSpec
+from .rpc_protocol import RpcMessage, RpcAck, RpcError, CallbackSpec
 
 log = logging.getLogger("RPC_ClientStub")
 
