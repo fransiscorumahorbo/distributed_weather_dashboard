@@ -63,3 +63,52 @@ class IWDP(ABC):
     @abstractmethod
     def get_weather(self, request: WeatherRequestDTO, request_id: str, api_id: int) -> Optional[WeatherDataDTO]:
         pass
+
+
+class IAggregatorCallback(ABC):
+    """
+    Callback, das der Aggregator aufruft, wenn er fertig ist.
+    """
+
+    @abstractmethod
+    def on_aggregated_result(
+        self,
+        *,
+        request_id: str,
+        result: Optional[AggregatedDTO],
+        error: Optional[str] = None,
+    ) -> None:
+        """
+        result:
+          - AggregatedDTO => Erfolg (partial kann im DTO stehen)
+          - None => alle 3 Provider waren effektiv nicht nutzbar (unreachable/invalid)
+
+        error:
+          - None bei Erfolg
+          - sonst z.B. "unreachable", "invalid_times", "internal"
+        """
+        raise NotImplementedError
+
+
+class IAggregator(ABC):
+    """
+    Aggregator-Port: rein fachliche Aggregation.
+    Kennt keinen WDP, keine Middleware.
+    """
+
+    @abstractmethod
+    def aggregate(
+        self,
+        *,
+        request_id: str,
+        dto1: Optional[WeatherDataDTO],
+        dto2: Optional[WeatherDataDTO],
+        dto3: Optional[WeatherDataDTO],
+        callback: IAggregatorCallback,
+    ) -> None:
+        """
+        Void/asynchrones Callback-Pattern:
+        - Aggregator gibt nichts zurück (void)
+        - liefert Ergebnis per callback.on_aggregated_result(...)
+        """
+        raise NotImplementedError
