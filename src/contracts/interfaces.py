@@ -59,10 +59,53 @@ class IController(ABC):
         raise NotImplementedError
 
 
-class IWDP(ABC):
+class IWDPCallback(ABC):
+    """
+    Callback für den WDP (WeatherDataProvider).
+    Der Aufrufer (z.B. Controller oder ein RPC-Skeleton-Stub) bekommt darüber
+    später das Ergebnis (oder None) zurück.
+    """
+
     @abstractmethod
-    def get_weather(self, request: WeatherRequestDTO, request_id: str, api_id: int) -> Optional[WeatherDataDTO]:
-        pass
+    def on_weather_ready(
+        self,
+        *,
+        request_id: str,
+        api_id: int,
+        result: Optional[WeatherDataDTO],
+        error: Optional[str] = None,
+    ) -> None:
+        """
+        result:
+          - WeatherDataDTO => Erfolg
+          - None => Provider unreachable / Circuit open / Fehler (siehe error)
+        error:
+          - None bei Erfolg
+          - string bei Fehlern (z.B. "timeout", "unreachable", "internal")
+        """
+        raise NotImplementedError
+
+
+class IWDP(ABC):
+    """
+    Port Richtung WeatherDataProvider (WDP).
+    Wichtig: asynchron/void -> Ergebnis kommt später über IWDPCallback.
+    """
+
+    @abstractmethod
+    def get_weather(
+        self,
+        *,
+        request: WeatherRequestDTO,
+        request_id: str,
+        api_id: int,
+        callback: IWDPCallback,
+    ) -> None:
+        """
+        Startet den Fetch für genau EIN api_id (1..3).
+        Rückgabe erfolgt später über callback.on_weather_ready(...).
+        """
+        raise NotImplementedError
 
 
 class IAggregatorCallback(ABC):
