@@ -1,53 +1,48 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from typing import Optional
 import logging
+from typing import Optional
+
 from src.contracts.dto import WeatherDataDTO, WeatherRequestDTO
+from src.contracts.interfaces import IWDP, IWDPCallback
+
 from cache import ICache, CacheKey
-from src.contracts.interfaces import IWDP
 from wdp_proxy import IWDPProxy
 
 
 class WDPHandler(IWDP):
-    """
-    Entry-Point des WeatherDataProviders.
-    Nutzt Cache + Proxy (zur Middleware) um WeatherDataDTOs zu liefern.
-    """
-
     def __init__(self, cache: ICache, proxy: IWDPProxy) -> None:
         self._cache = cache
         self._proxy = proxy
         self._log = logging.getLogger(self.__class__.__name__)
 
-    def get_weather(self, request: WeatherRequestDTO, request_id: str, api_id: int) -> WeatherDataDTO | None:
-        self._log.info(
-            "[%s] WDP start city=%s country=%s tz=%s date=%s",
-            request_id, request.city, request.country, request.timezone, request.local_date
-        )
+    def get_weather(
+        self,
+        *,
+        request: WeatherRequestDTO,
+        request_id: str,
+        api_id: int,
+        callback: IWDPCallback,
+    ) -> None:
+        self._log.info("[%s] WDP start api_id=%s", request_id, api_id)
 
-        key = CacheKey(
-            api_id=api_id,
-            lat=request.lat,
-            lon=request.lon,
-        )
+        key = CacheKey(api_id=api_id, lat=request.lat, lon=request.lon)
 
-        cached = self._cache.get(key, request_id=request_id)
+        cached: Optional[WeatherDataDTO] = self._cache.get(key, request_id=request_id)
         if cached is not None:
-            self._log.info("[%s] WDP using cached api_id=%s", request_id, api_id)
-            return cached
+            callback.on_weather_ready(request_id=request_id, api_id=api_id, result=cached, error=None)
+            return
 
+        try:
+            dto = self._proxy.fetch_from_api(api_id, request, request_id)
 
-        self._log.info("[%s] WDP cache miss -> proxy api_id=%s", request_id, api_id)
-        dto = self._proxy.fetch_from_api(api_id, request, request_id)
+            if dto is None:
+                callback.on_weather_ready(request_id=request_id, api_id=api_id, result=None, error=None)
+                return
 
-        # None => partial
-        if dto is None:
-            self._log.warning("[%s] WDP got None (partial) api_id=%s", request_id, api_id)
-            return None
+            self._cache.put(key, dto, request_id=request_id)
+            callback.on_weather_ready(request_id=request_id, api_id=api_id, result=dto, error=None)
 
-        # Cache speichern
-        self._cache.put(key, dto, request_id=request_id)
-        result = dto
-
-        return result
+        except Exception as exc:
+            self._log.exception("[%s] WDP error api_id=%s: %s", request_id, api_id, exc)
+            callback.on_weather_ready(request_id=request_id, api_id=api_id, result=None, error=str(exc))
