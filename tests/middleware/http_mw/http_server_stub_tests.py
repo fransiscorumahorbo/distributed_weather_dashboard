@@ -44,6 +44,7 @@ class HttpServerStubTests(unittest.TestCase):
             script_js=b"console.log('script');",
             style_css=b"body{background:#fff;}",
             worldcities_csv=_make_assets_csv_bytes(),
+            result_js=b"console.log('result');",
         )
 
         def getIndexBundle():
@@ -90,6 +91,11 @@ class HttpServerStubTests(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn(b"body", r.data)
         self.assertEqual(self.assets_call_count, 1)
+
+    def test_result_js_route(self) -> None:
+        r = self.client.get("/static/result.js")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b"console.log('result')", r.data)
 
     # -------------------------
     # Autocomplete
