@@ -13,7 +13,7 @@ from src.application.controller.wdp_facade import WDPFacade
 
 from src.application.controller.stubs.controller_rpc_skeleton import ControllerRpcSkeletonStub
 
-# ✅ factories
+
 from src.application.controller.factory.wdp_factory import WDPFactory
 from src.application.controller.factory.aggregator_factory import AggregatorFactory
 
@@ -87,7 +87,16 @@ def main() -> None:
     )
 
     # Facade uses the IWDP returned by the factory (RPC client stub)
-    wdp_facade = WDPFacade(wdp_access=wdp_access)
+    wdp_to_controller_cb = CallbackSpec(
+        host=controller_callback_host,
+        port=controller_callback_port,
+        method="on_weather_ready",
+    )
+
+    wdp_facade = WDPFacade(
+        wdp_access=wdp_access,
+        callback_to_controller=wdp_to_controller_cb,
+    )
 
     request_handler = RequestHandler(
         rpc_client=rpc_client,
