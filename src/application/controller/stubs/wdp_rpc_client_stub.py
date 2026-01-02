@@ -13,9 +13,8 @@ log = logging.getLogger("WDPRpcClientStub")
 
 class WDPRpcClientStub(IWDP):
     """
-    Runs in Controller pod.
-    Implements IWDP but sends REQUEST via RPC to WDP service.
-    The callback object is NOT serialized; we send only a CallbackSpec.
+    Controller -> WDP REQUEST stub (implements IWDP).
+    The callback object itself is not serialized; we send a CallbackSpec back to Controller.
     """
 
     def __init__(
@@ -27,18 +26,14 @@ class WDPRpcClientStub(IWDP):
         request_method: str,
         callback_host: str,
         callback_port: int,
-        callback_method: str,
+        callback_method: str = "on_weather_ready",
     ) -> None:
         self._rpc = rpc_client
         self._wdp_host = wdp_host
         self._wdp_port = wdp_port
         self._request_method = request_method
 
-        self._cb = CallbackSpec(
-            host=callback_host,
-            port=callback_port,
-            method=callback_method,
-        )
+        self._cb = CallbackSpec(host=callback_host, port=callback_port, method=callback_method)
 
     def get_weather(
         self,
@@ -46,8 +41,9 @@ class WDPRpcClientStub(IWDP):
         request: WeatherRequestDTO,
         request_id: str,
         api_id: int,
-        callback: IWDPCallback,  # not sent (interface-only)
+        callback: IWDPCallback,
     ) -> None:
+        # callback object ignored (cannot be shipped)
         _ = callback
 
         args = {

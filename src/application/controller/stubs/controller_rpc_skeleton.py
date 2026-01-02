@@ -5,78 +5,82 @@ from typing import Any, Dict, Optional
 
 from src.middleware.rpc_mw.skeleton import Skeleton
 from src.middleware.rpc_mw.rpc_protocol import RpcMessage, CallbackSpec
-from src.contracts.dto import WeatherDataDTO, AggregatedDTO
+from src.middleware.rpc_mw.client_stub import ClientStub
 
-from src.application.controller.request_handler import RequestHandler
+from src.contracts.dto import WeatherDataDTO, AggregatedDTO
+from src.contracts.interfaces import IController, IWDPCallback, IAggregatorCallback
+
+from src.application.controller.stubs.view_callback_client_stub import ViewCallbackRpcClientStub
 
 log = logging.getLogger("ControllerRpcSkeletonStub")
 
 
 class ControllerRpcSkeletonStub:
     """
-    Controller-side RPC server stub.
-    Receives:
-      - REQUEST: get_aggregated_weather (from View)
-      - CALLBACK: on_weather_ready (from WDP)
-      - CALLBACK: on_aggregated_result (from Aggregator)
+    Controller RPC server stub:
+      - REQUEST: get_aggregated_weather (View -> Controller)
+      - CALLBACK: on_weather_ready (WDP -> Controller -> WDPFacade)
+      - CALLBACK: on_aggregated_result (Aggregator -> Controller -> RequestHandler)
     """
 
     def __init__(
         self,
         *,
-        request_handler: RequestHandler,
+        controller: IController,
+        wdp_callback_target: IWDPCallback,
+        aggregator_callback_target: IAggregatorCallback,
         rpc_skeleton: Skeleton,
+        rpc_client_for_view_callbacks: ClientStub,
         request_method: str = "get_aggregated_weather",
         wdp_callback_method: str = "on_weather_ready",
         agg_callback_method: str = "on_aggregated_result",
     ) -> None:
-        self._handler = request_handler
+        self._controller = controller
+        self._wdp_cb_target = wdp_callback_target
+        self._agg_cb_target = aggregator_callback_target
+
         self._skel = rpc_skeleton
+        self._rpc_client = rpc_client_for_view_callbacks
+
         self._request_method = request_method
         self._wdp_cb_method = wdp_callback_method
         self._agg_cb_method = agg_callback_method
 
     def register(self) -> None:
-        # -------------------------
         # View -> Controller REQUEST
-        # -------------------------
         def on_get_aggregated_weather(msg: RpcMessage) -> None:
             request_id = msg.correlation_id
             args: Dict[str, Any] = msg.args or {}
 
-            cb: Optional[CallbackSpec] = msg.callback
-            if cb is None:
+            cb_spec: Optional[CallbackSpec] = msg.callback
+            if cb_spec is None:
                 log.error("[%s] get_aggregated_weather: missing callback spec", request_id)
                 return
+
+            view_cb = ViewCallbackRpcClientStub(self._rpc_client, cb_spec)
 
             try:
                 city = str(args["city"])
                 country = str(args["country"])
                 lat = float(args["lat"])
                 lon = float(args["lon"])
-            except Exception as e:
-                log.exception("[%s] invalid args for get_aggregated_weather: %s", request_id, e)
-                # no callback spec? we have cb, so respond with error
-                self._handler.respond_direct_error(
-                    request_id=request_id,
-                    view_callback=cb,
-                    error="invalid_request",
-                )
+            except Exception:
+                log.exception("[%s] invalid args for get_aggregated_weather", request_id)
+                view_cb.on_aggregated_weather_ready(request_id=request_id, result=None, error="invalid_request")
                 return
 
             log.info("[%s] RX get_aggregated_weather city=%s country=%s", request_id, city, country)
-            self._handler.handle_request(
+
+            self._controller.get_aggregated_weather(
                 request_id=request_id,
                 city=city,
                 country=country,
                 lat=lat,
                 lon=lon,
-                view_callback=cb,
+                callback=view_cb,
             )
 
-        # -------------------------
-        # WDP -> Controller CALLBACK
-        # -------------------------
+        # WDP -> Controller CALLBACK (to facade)
         def on_weather_ready(msg: RpcMessage) -> None:
             request_id = msg.correlation_id
             payload: Dict[str, Any] = msg.payload or {}
@@ -97,19 +101,19 @@ class ControllerRpcSkeletonStub:
             except Exception:
                 api_id_int = -1
 
-            log.info("[%s] CALLBACK on_weather_ready api_id=%s has_result=%s error=%s",
-                     request_id, api_id_int, result is not None, error)
+            log.info(
+                "[%s] CALLBACK on_weather_ready api_id=%s has_result=%s error=%s",
+                request_id, api_id_int, result is not None, error
+            )
 
-            self._handler.on_weather_ready(
+            self._wdp_cb_target.on_weather_ready(
                 request_id=request_id,
                 api_id=api_id_int,
                 result=result,
                 error=str(error) if error is not None else None,
             )
 
-        # ------------------------------
-        # Aggregator -> Controller CALLBACK
-        # ------------------------------
+        # Aggregator -> Controller CALLBACK (to request handler)
         def on_aggregated_result(msg: RpcMessage) -> None:
             request_id = msg.correlation_id
             payload: Dict[str, Any] = msg.payload or {}
@@ -126,7 +130,7 @@ class ControllerRpcSkeletonStub:
 
             log.info("[%s] CALLBACK on_aggregated_result has_result=%s error=%s", request_id, result is not None, error)
 
-            self._handler.on_aggregated_result(
+            self._agg_cb_target.on_aggregated_result(
                 request_id=request_id,
                 result=result,
                 error=str(error) if error is not None else None,

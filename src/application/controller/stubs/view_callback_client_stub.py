@@ -15,7 +15,7 @@ log = logging.getLogger("ViewCallbackRpcClientStub")
 class ViewCallbackRpcClientStub(IViewCallback):
     """
     Controller -> View CALLBACK sender.
-    Uses the CallbackSpec that View provided in the original request.
+    Uses the CallbackSpec from the original View request.
     """
 
     def __init__(self, rpc_client: ClientStub, cb: CallbackSpec) -> None:
@@ -34,7 +34,10 @@ class ViewCallbackRpcClientStub(IViewCallback):
             "error": error,
         }
 
-        log.info("[%s] -> RPC CALLBACK to View %s:%d method=%s", request_id, self._cb.host, self._cb.port, self._cb.method)
+        log.info(
+            "[%s] -> RPC CALLBACK to View %s:%d method=%s",
+            request_id, self._cb.host, self._cb.port, self._cb.method
+        )
 
         self._rpc.invoke_callback(
             target_host=self._cb.host,
