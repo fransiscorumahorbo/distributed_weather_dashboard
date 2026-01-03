@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Optional, List
 
@@ -9,7 +8,7 @@ import pytest
 from src.application.aggregator.aggregator import Aggregator
 from src.contracts.dto import WeatherDataDTO
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IAggregatorCallback
+from src.contracts.interfaces import AggregatorCallback
 
 
 # -----------------------------
@@ -17,7 +16,7 @@ from src.contracts.interfaces import IAggregatorCallback
 # -----------------------------
 
 @dataclass
-class CaptureCallback(IAggregatorCallback):
+class CaptureCallback(AggregatorCallback):
     called: int = 0
     last_request_id: Optional[str] = None
     last_result: Optional[AggregatedDTO] = None
@@ -40,8 +39,8 @@ class CaptureCallback(IAggregatorCallback):
 # Helpers
 # -----------------------------
 
-def hours_0_to_23(local_date: str) -> List[str]:
-    return [f"{local_date}T{h:02d}:00" for h in range(24)]
+def hours_0_to_23() -> List[str]:
+    return [f"{h:02d}:00" for h in range(24)]
 
 
 def make_dto(
@@ -55,7 +54,7 @@ def make_dto(
     humidity: Optional[List[float]] = None,
     precipitation: Optional[List[float]] = None,
 ) -> WeatherDataDTO:
-    t = time if time is not None else hours_0_to_23(local_date)
+    t = time if time is not None else [f"{local_date}T{h:02d}:00" for h in range(24)]
     temp = temperature if temperature is not None else [10.0] * 24
     hum = humidity if humidity is not None else [50.0] * 24
     prec = precipitation if precipitation is not None else [0.0] * 24
@@ -120,7 +119,7 @@ def test_one_valid_dto_produces_partial_true_and_time_axis_from_local_date():
     assert res.sources == ["Open-Meteo"]
 
     # time axis wird vom Aggregator neu gebaut (00..23)
-    assert res.time == hours_0_to_23("2025-12-29")
+    assert res.time == hours_0_to_23()
     assert len(res.temperature) == 24
     assert len(res.humidity) == 24
     assert len(res.precipitation) == 24

@@ -5,7 +5,7 @@ import math
 from typing import List, Optional
 
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IAggregator, IAggregatorCallback
+from src.contracts.interfaces import IAggregator, AggregatorCallback
 from src.contracts.dto import WeatherDataDTO
 
 log = logging.getLogger("Aggregator")
@@ -31,7 +31,7 @@ class Aggregator(IAggregator):
         dto1: Optional[WeatherDataDTO],
         dto2: Optional[WeatherDataDTO],
         dto3: Optional[WeatherDataDTO],
-        callback: IAggregatorCallback,
+        callback: AggregatorCallback,
     ) -> None:
         # 1) DTOs sammeln und validieren (time 0..23)
         dtos_raw: List[Optional[WeatherDataDTO]] = [dto1, dto2, dto3]
@@ -80,13 +80,13 @@ class Aggregator(IAggregator):
                     request_id, local_date, dto.local_date
                 )
 
-        # 4) Aggregierte Zeitachse (sauber, garantiert 00..23)
-        time_axis = [f"{local_date}T{h:02d}:00" for h in range(24)]
+        # 4) Aggregierte Zeitachse (für UI: nur HH:MM, damit Toggle/JS sauber arbeitet)
+        time_axis = [f"{h:02d}:00" for h in range(24)]
 
-        # 5) Pro Stunde aggregieren (Mittelwert über verfügbare Provider)
-        temperature = self._avg_per_hour([d.temperature for d in valid])
-        humidity = self._avg_per_hour([d.humidity for d in valid])
-        precipitation = self._avg_per_hour([d.precipitation for d in valid])
+        # 5) Pro Stunde aggregieren (Mittelwert über verfügbare Provider) + hübsch runden
+        temperature = self._avg_per_hour([d.temperature for d in valid], ndigits=1)
+        humidity = self._avg_per_hour([d.humidity for d in valid], ndigits=0)
+        precipitation = self._avg_per_hour([d.precipitation for d in valid], ndigits=2)
 
         sources = [d.source for d in valid]
         partial = (len(valid) < 3)  # sobald mindestens einer fehlt/ungültig ist
@@ -136,32 +136,42 @@ class Aggregator(IAggregator):
         return hours == list(range(24))
 
     @staticmethod
-    def _avg_per_hour(series_list: List[List[float]]) -> List[float]:
+    def _avg_per_hour(series_list: List[List[float]], ndigits: int = 1) -> List[float]:
         """
         series_list: Liste von Arrays (je Provider), jeweils Länge 24.
         Ergebnis: Länge 24, pro Index Mittelwert über alle validen Werte.
         """
-        # Normalize auf Länge 24 (zur Sicherheit)
-        norm: List[List[float]] = [Aggregator._ensure_len24_float(s) for s in series_list]
 
         out: List[float] = []
-        for i in range(24):
+        for hour in range(24):
             vals: List[float] = []
-            for s in norm:
-                v = s[i]
-                if isinstance(v, float) and math.isnan(v):
+            for series in series_list:
+                if not series or hour >= len(series):
                     continue
+                v = series[hour]
+
                 try:
-                    vals.append(float(v))
+                    fv = float(v)
                 except Exception:
                     continue
+
+                if not math.isfinite(fv):
+                    continue
+
+                vals.append(fv)
 
             if not vals:
                 out.append(float("nan"))
             else:
-                out.append(sum(vals) / len(vals))
+                out.append(round(sum(vals) / len(vals), ndigits))
 
         return out
+
+    @staticmethod
+    def _to_hour_minute(t: str) -> str:
+        if "T" in t:
+            t = t.split("T", 1)[1]
+        return t[:5]  # "07:00"
 
     @staticmethod
     def _ensure_len24_float(arr: List[float]) -> List[float]:

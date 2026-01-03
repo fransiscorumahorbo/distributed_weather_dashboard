@@ -3,14 +3,14 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from src.contracts.interfaces import IController, IViewCallback
+from src.contracts.interfaces import IRequestHandler, RequestHandlerCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
 log = logging.getLogger("ViewRpcClientStub")
 
 
-class ViewRpcClientStub(IController):
+class ViewRpcClientStub(IRequestHandler):
     """
     Application Client Stub im View-Pod.
     Implementiert IController, ruft aber remote den Controller-Pod per RPC auf.
@@ -52,7 +52,7 @@ class ViewRpcClientStub(IController):
         country: str,
         lat: float,
         lon: float,
-        callback: IViewCallback,  # wird lokal übergeben, aber NICHT serialisiert/versendet
+        callback: RequestHandlerCallback,  # wird lokal übergeben, aber NICHT serialisiert/versendet
     ) -> None:
         """
         Void: schickt nur REQUEST + callback-spec (Host/Port/Method) an den Controller-Pod.

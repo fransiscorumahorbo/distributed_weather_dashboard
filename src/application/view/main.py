@@ -33,7 +33,7 @@ def main() -> None:
         view_callback_port=view_rpc_port,
     )
 
-    # --- View erstellen (braucht IController) ---
+    # --- View erstellen (braucht IRequestHandler) ---
     view = View(controller=controller, timeout_s=float(os.getenv("VIEW_TIMEOUT_S", "5.0")))
 
     # --- HTTP Middleware + HTTP-Skeleton-Stub verdrahten ---
