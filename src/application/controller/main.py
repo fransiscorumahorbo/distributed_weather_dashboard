@@ -26,8 +26,8 @@ def _env_int(key: str, default: int) -> int:
 
 
 def main() -> None:
-    controller_rpc_host = os.getenv("CONTROLLER_RPC_HOST", "0.0.0.0")
-    controller_rpc_port = _env_int("CONTROLLER_RPC_PORT", 7002)
+    controller_rpc_host = os.getenv("CONTROLLER_HOST", "0.0.0.0")
+    controller_rpc_port = _env_int("CONTROLLER_PORT", 7002)
     controller_rpc_method = os.getenv("CONTROLLER_RPC_METHOD", "get_aggregated_weather")
 
     controller_callback_host = os.getenv("CONTROLLER_CALLBACK_HOST", "controller")
