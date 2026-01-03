@@ -31,6 +31,9 @@ export WDP3_HOST=127.0.0.1; export WDP3_PORT=7103
 # WDP bind defaults; we will override per process below with WDP_RPC_PORT
 export WDP_RPC_HOST=127.0.0.1
 
+# API keys for WDPs
+# export WEATHERAPI_KEY="your_key_here"
+
 mkdir -p .logs
 
 cleanup() {
