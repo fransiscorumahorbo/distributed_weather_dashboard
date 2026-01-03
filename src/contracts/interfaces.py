@@ -6,7 +6,7 @@ from typing import Optional
 from src.contracts.dto import AggregatedDTO, WeatherDataDTO, WeatherRequestDTO
 
 
-class IViewCallback(ABC):
+class RequestHandlerCallback(ABC):
     """
     Callback-Interface der View.
     Der Controller ruft das auf,
@@ -32,7 +32,7 @@ class IViewCallback(ABC):
         raise NotImplementedError
 
 
-class IController(ABC):
+class IRequestHandler(ABC):
     """
     Port der View Richtung Controller.
 
@@ -50,7 +50,7 @@ class IController(ABC):
         country: str,
         lat: float,
         lon: float,
-        callback: IViewCallback,
+        callback: RequestHandlerCallback,
     ) -> None:
         """
         Startet die Aggregation (asynchron).
@@ -59,7 +59,7 @@ class IController(ABC):
         raise NotImplementedError
 
 
-class IWDPCallback(ABC):
+class WDPCallback(ABC):
     """
     Callback für den WDP (WeatherDataProvider).
     Der Aufrufer (z.B. Controller oder ein RPC-Skeleton-Stub) bekommt darüber
@@ -99,7 +99,7 @@ class IWDP(ABC):
         request: WeatherRequestDTO,
         request_id: str,
         api_id: int,
-        callback: IWDPCallback,
+        callback: WDPCallback,
     ) -> None:
         """
         Startet den Fetch für genau EIN api_id (1..3).
@@ -108,7 +108,7 @@ class IWDP(ABC):
         raise NotImplementedError
 
 
-class IAggregatorCallback(ABC):
+class AggregatorCallback(ABC):
     """
     Callback, das der Aggregator aufruft, wenn er fertig ist.
     """
@@ -147,7 +147,7 @@ class IAggregator(ABC):
         dto1: Optional[WeatherDataDTO],
         dto2: Optional[WeatherDataDTO],
         dto3: Optional[WeatherDataDTO],
-        callback: IAggregatorCallback,
+        callback: AggregatorCallback,
     ) -> None:
         """
         Void/asynchrones Callback-Pattern:

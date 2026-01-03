@@ -5,17 +5,17 @@ from dataclasses import asdict
 from typing import Any, Dict, Optional
 
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IViewCallback
+from src.contracts.interfaces import RequestHandlerCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
 log = logging.getLogger("ViewCallbackRpcClientStub")
 
 
-class ViewCallbackRpcClientStub(IViewCallback):
+class ViewCallbackRpcClientStub(RequestHandlerCallback):
     """
     Controller -> View CALLBACK sender.
-    Uses the CallbackSpec that View provided in the original request.
+    Uses the CallbackSpec from the original View request.
     """
 
     def __init__(self, rpc_client: ClientStub, cb: CallbackSpec) -> None:
@@ -34,7 +34,10 @@ class ViewCallbackRpcClientStub(IViewCallback):
             "error": error,
         }
 
-        log.info("[%s] -> RPC CALLBACK to View %s:%d method=%s", request_id, self._cb.host, self._cb.port, self._cb.method)
+        log.info(
+            "[%s] -> RPC CALLBACK to View %s:%d method=%s",
+            request_id, self._cb.host, self._cb.port, self._cb.method
+        )
 
         self._rpc.invoke_callback(
             target_host=self._cb.host,

@@ -5,7 +5,7 @@ from dataclasses import asdict
 from typing import Optional
 
 from src.contracts.dto import WeatherDataDTO
-from src.contracts.interfaces import IAggregator, IAggregatorCallback
+from src.contracts.interfaces import IAggregator, AggregatorCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
@@ -14,8 +14,8 @@ log = logging.getLogger("AggregatorRpcClientStub")
 
 class AggregatorRpcClientStub(IAggregator):
     """
-    Runs in Controller pod.
-    Implements IAggregator but sends REQUEST via RPC to Aggregator service.
+    Controller -> Aggregator REQUEST stub (implements IAggregator).
+    Callback object ignored; CallbackSpec points back to Controller.
     """
 
     def __init__(
@@ -27,18 +27,14 @@ class AggregatorRpcClientStub(IAggregator):
         request_method: str,
         callback_host: str,
         callback_port: int,
-        callback_method: str,
+        callback_method: str = "on_aggregated_result",
     ) -> None:
         self._rpc = rpc_client
         self._agg_host = agg_host
         self._agg_port = agg_port
         self._request_method = request_method
 
-        self._cb = CallbackSpec(
-            host=callback_host,
-            port=callback_port,
-            method=callback_method,
-        )
+        self._cb = CallbackSpec(host=callback_host, port=callback_port, method=callback_method)
 
     def aggregate(
         self,
@@ -47,7 +43,7 @@ class AggregatorRpcClientStub(IAggregator):
         dto1: Optional[WeatherDataDTO],
         dto2: Optional[WeatherDataDTO],
         dto3: Optional[WeatherDataDTO],
-        callback: IAggregatorCallback,  # not sent (interface-only)
+        callback: AggregatorCallback,
     ) -> None:
         _ = callback
 

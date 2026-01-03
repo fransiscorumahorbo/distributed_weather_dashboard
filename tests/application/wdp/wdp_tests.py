@@ -17,11 +17,11 @@ if _WDP_DIR.exists():
 # Imports aus deinem Projekt
 # ---------------------------------------------------------------------
 
-from cache import InMemoryTTLCache, CacheKey, CacheEntry  # type: ignore
+from src.application.wdp.cache import CacheKey, InMemoryTTLCache  # type: ignore
 from wdp_handler import WDPHandler  # type: ignore
 
 from src.contracts.dto import WeatherDataDTO, WeatherRequestDTO
-from src.contracts.interfaces import IWDPCallback
+from src.contracts.interfaces import WDPCallback
 
 
 # ---------------------------------------------------------------------
@@ -59,7 +59,7 @@ class CallbackCall:
     error: Optional[str]
 
 
-class RecordingCallback(IWDPCallback):
+class RecordingCallback(WDPCallback):
     def __init__(self) -> None:
         self.calls: List[CallbackCall] = []
 
