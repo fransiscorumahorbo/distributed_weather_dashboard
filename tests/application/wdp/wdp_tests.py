@@ -17,7 +17,7 @@ if _WDP_DIR.exists():
 # Imports aus deinem Projekt
 # ---------------------------------------------------------------------
 
-from cache import InMemoryTTLCache, CacheKey, CacheEntry  # type: ignore
+from src.application.wdp.cache import CacheKey, InMemoryTTLCache  # type: ignore
 from wdp_handler import WDPHandler  # type: ignore
 
 from src.contracts.dto import WeatherDataDTO, WeatherRequestDTO
