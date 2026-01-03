@@ -4,13 +4,13 @@ from dataclasses import dataclass
 from typing import Optional
 import threading
 
-from src.contracts.interfaces import IViewCallback
+from src.contracts.interfaces import RequestHandlerCallback
 
 
 @dataclass
 class RequestState:
     request_id: str
-    view_callback: IViewCallback
+    view_callback: RequestHandlerCallback
     created_at: float
     deadline_at: float
 

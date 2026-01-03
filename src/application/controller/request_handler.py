@@ -7,10 +7,10 @@ from typing import Dict, Optional
 
 from src.contracts.dto import WeatherDataDTO, AggregatedDTO, WeatherRequestDTO
 from src.contracts.interfaces import (
-    IController,
-    IViewCallback,
+    IRequestHandler,
+    RequestHandlerCallback,
     IAggregator,
-    IAggregatorCallback,
+    AggregatorCallback,
 )
 
 from src.application.controller.internal_interfaces import IWDPFacade, IWDPFacadeCallback
@@ -20,7 +20,7 @@ from src.application.controller.timezone_service import TimezoneService
 log = logging.getLogger("RequestHandler")
 
 
-class RequestHandler(IController, IAggregatorCallback, IWDPFacadeCallback):
+class RequestHandler(IRequestHandler, AggregatorCallback, IWDPFacadeCallback):
     """
     - View -> Controller: IController.get_aggregated_weather (async)
     - WDPFacade -> RequestHandler: IWDPFacadeCallback.on_wdp_results_ready
@@ -52,7 +52,7 @@ class RequestHandler(IController, IAggregatorCallback, IWDPFacadeCallback):
         country: str,
         lat: float,
         lon: float,
-        callback: IViewCallback,
+        callback: RequestHandlerCallback,
     ) -> None:
         created_at = time.time()
         deadline_at = created_at + self._controller_timeout_s

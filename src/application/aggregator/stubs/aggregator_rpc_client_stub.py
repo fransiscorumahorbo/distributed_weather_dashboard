@@ -5,14 +5,14 @@ from dataclasses import asdict
 from typing import Any, Dict, Optional
 
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IAggregatorCallback
+from src.contracts.interfaces import AggregatorCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
 log = logging.getLogger("AggregatorRpcClientStub")
 
 
-class AggregatorRpcClientStub(IAggregatorCallback):
+class AggregatorRpcClientStub(AggregatorCallback):
     """
     Läuft im Aggregator-Pod.
     Implementiert IAggregatorCallback und sendet das Ergebnis per RPC CALLBACK

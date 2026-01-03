@@ -8,7 +8,7 @@ from src.middleware.rpc_mw.rpc_protocol import RpcMessage, CallbackSpec
 from src.middleware.rpc_mw.client_stub import ClientStub
 
 from src.contracts.dto import WeatherDataDTO, AggregatedDTO
-from src.contracts.interfaces import IController, IWDPCallback, IAggregatorCallback
+from src.contracts.interfaces import IRequestHandler, WDPCallback, AggregatorCallback
 
 from src.application.controller.stubs.view_callback_client_stub import ViewCallbackRpcClientStub
 
@@ -26,9 +26,9 @@ class ControllerRpcSkeletonStub:
     def __init__(
         self,
         *,
-        controller: IController,
-        wdp_callback_target: IWDPCallback,
-        aggregator_callback_target: IAggregatorCallback,
+        controller: IRequestHandler,
+        wdp_callback_target: WDPCallback,
+        aggregator_callback_target: AggregatorCallback,
         rpc_skeleton: Skeleton,
         rpc_client_for_view_callbacks: ClientStub,
         request_method: str = "get_aggregated_weather",

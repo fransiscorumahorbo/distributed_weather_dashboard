@@ -5,7 +5,7 @@ from dataclasses import asdict
 from typing import Optional
 
 from src.contracts.dto import WeatherDataDTO
-from src.contracts.interfaces import IAggregator, IAggregatorCallback
+from src.contracts.interfaces import IAggregator, AggregatorCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
@@ -43,7 +43,7 @@ class AggregatorRpcClientStub(IAggregator):
         dto1: Optional[WeatherDataDTO],
         dto2: Optional[WeatherDataDTO],
         dto3: Optional[WeatherDataDTO],
-        callback: IAggregatorCallback,
+        callback: AggregatorCallback,
     ) -> None:
         _ = callback
 

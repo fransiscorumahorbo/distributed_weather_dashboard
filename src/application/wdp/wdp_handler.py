@@ -4,7 +4,7 @@ import logging
 from typing import Optional
 
 from src.contracts.dto import WeatherDataDTO, WeatherRequestDTO
-from src.contracts.interfaces import IWDP, IWDPCallback
+from src.contracts.interfaces import IWDP, WDPCallback
 
 from cache import ICache, CacheKey
 from wdp_proxy import IWDPProxy
@@ -22,7 +22,7 @@ class WDPHandler(IWDP):
         request: WeatherRequestDTO,
         request_id: str,
         api_id: int,
-        callback: IWDPCallback,
+        callback: WDPCallback,
     ) -> None:
         self._log.info("[%s] WDP start api_id=%s", request_id, api_id)
 

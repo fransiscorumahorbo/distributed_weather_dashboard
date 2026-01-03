@@ -1,7 +1,7 @@
 from __future__ import annotations
 import os
 
-from src.contracts.interfaces import IController
+from src.contracts.interfaces import IRequestHandler
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.application.view.stubs.view_rpc_client_stub import ViewRpcClientStub
 
@@ -10,7 +10,7 @@ from src.application.view.stubs.view_rpc_client_stub import ViewRpcClientStub
 
 class ControllerFactory:
     @staticmethod
-    def create_controller(view_callback_host: str, view_callback_port: int) -> IController:
+    def create_controller(view_callback_host: str, view_callback_port: int) -> IRequestHandler:
         mode = os.getenv("MODE", "rpc").lower()
 
         if mode == "local":

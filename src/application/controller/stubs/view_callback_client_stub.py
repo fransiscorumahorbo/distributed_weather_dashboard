@@ -5,14 +5,14 @@ from dataclasses import asdict
 from typing import Any, Dict, Optional
 
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IViewCallback
+from src.contracts.interfaces import RequestHandlerCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
 log = logging.getLogger("ViewCallbackRpcClientStub")
 
 
-class ViewCallbackRpcClientStub(IViewCallback):
+class ViewCallbackRpcClientStub(RequestHandlerCallback):
     """
     Controller -> View CALLBACK sender.
     Uses the CallbackSpec from the original View request.

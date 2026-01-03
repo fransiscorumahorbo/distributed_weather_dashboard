@@ -9,7 +9,7 @@ import pytest
 from src.application.aggregator.aggregator import Aggregator
 from src.contracts.dto import WeatherDataDTO
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IAggregatorCallback
+from src.contracts.interfaces import AggregatorCallback
 
 
 # -----------------------------
@@ -17,7 +17,7 @@ from src.contracts.interfaces import IAggregatorCallback
 # -----------------------------
 
 @dataclass
-class CaptureCallback(IAggregatorCallback):
+class CaptureCallback(AggregatorCallback):
     called: int = 0
     last_request_id: Optional[str] = None
     last_result: Optional[AggregatedDTO] = None

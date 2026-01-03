@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Dict, Optional
 
 from src.contracts.dto import WeatherRequestDTO, WeatherDataDTO
-from src.contracts.interfaces import IWDP, IWDPCallback
+from src.contracts.interfaces import IWDP, WDPCallback
 
 from src.application.controller.internal_interfaces import IWDPFacade, IWDPFacadeCallback
 
@@ -23,7 +23,7 @@ class _BufferState:
     timer: Optional[threading.Timer] = None
 
 
-class WDPFacade(IWDPFacade, IWDPCallback):
+class WDPFacade(IWDPFacade, WDPCallback):
     """
     WDPFacade:
     - Fan-out: startet 3x IWDP.get_weather (api_id 1..3)

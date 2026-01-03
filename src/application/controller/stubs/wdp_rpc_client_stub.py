@@ -4,7 +4,7 @@ import logging
 from dataclasses import asdict
 
 from src.contracts.dto import WeatherRequestDTO
-from src.contracts.interfaces import IWDP, IWDPCallback
+from src.contracts.interfaces import IWDP, WDPCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
@@ -41,7 +41,7 @@ class WDPRpcClientStub(IWDP):
         request: WeatherRequestDTO,
         request_id: str,
         api_id: int,
-        callback: IWDPCallback,
+        callback: WDPCallback,
     ) -> None:
         # callback object ignored (cannot be shipped)
         _ = callback

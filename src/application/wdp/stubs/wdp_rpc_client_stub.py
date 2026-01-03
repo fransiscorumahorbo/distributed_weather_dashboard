@@ -5,14 +5,14 @@ from dataclasses import asdict
 from typing import Optional
 
 from src.contracts.dto import WeatherDataDTO
-from src.contracts.interfaces import IWDPCallback
+from src.contracts.interfaces import WDPCallback
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.middleware.rpc_mw.rpc_protocol import CallbackSpec
 
 log = logging.getLogger("WDPRpcClientStub")
 
 
-class WDPRpcClientStub(IWDPCallback):
+class WDPRpcClientStub(WDPCallback):
     """
     Application Client Stub im WDP-Pod (Callback-Richtung!).
     Implementiert IWDPCallback und sendet CALLBACKs an den Caller.

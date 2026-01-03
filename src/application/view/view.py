@@ -10,7 +10,7 @@ from typing import Optional, Dict, Any, Tuple
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IController, IViewCallback
+from src.contracts.interfaces import IRequestHandler, RequestHandlerCallback
 
 log = logging.getLogger("View")
 
@@ -49,7 +49,7 @@ class _Pending:
 # View
 # ---------------------------------------------------------------------
 
-class View(IViewCallback):
+class View(RequestHandlerCallback):
     """
     View:
     - baut beim Start einen Geo-Index: (city,country) -> (lat,lon)
@@ -57,7 +57,7 @@ class View(IViewCallback):
     - getAggregatedWeatherHtml(...) startet Controller async und wartet intern bis callback/timeout
     """
 
-    def __init__(self, controller: IController, timeout_s: float = 5.0) -> None:
+    def __init__(self, controller: IRequestHandler, timeout_s: float = 5.0) -> None:
         self._controller = controller
         self._timeout_s = timeout_s
 

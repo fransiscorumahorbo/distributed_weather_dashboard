@@ -5,7 +5,7 @@ import math
 from typing import List, Optional
 
 from src.contracts.dto import AggregatedDTO
-from src.contracts.interfaces import IAggregator, IAggregatorCallback
+from src.contracts.interfaces import IAggregator, AggregatorCallback
 from src.contracts.dto import WeatherDataDTO
 
 log = logging.getLogger("Aggregator")
@@ -31,7 +31,7 @@ class Aggregator(IAggregator):
         dto1: Optional[WeatherDataDTO],
         dto2: Optional[WeatherDataDTO],
         dto3: Optional[WeatherDataDTO],
-        callback: IAggregatorCallback,
+        callback: AggregatorCallback,
     ) -> None:
         # 1) DTOs sammeln und validieren (time 0..23)
         dtos_raw: List[Optional[WeatherDataDTO]] = [dto1, dto2, dto3]
