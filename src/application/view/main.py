@@ -21,15 +21,16 @@ def main() -> None:
     http_host = os.getenv("HTTP_HOST", "0.0.0.0")
     http_port = int(os.getenv("HTTP_PORT", "5001"))
 
-    view_rpc_host = os.getenv("VIEW_RPC_HOST", "0.0.0.0")
+    view_rpc_bind_host = os.getenv("VIEW_RPC_BIND_HOST", "0.0.0.0")
+    view_rpc_advertise_host = os.getenv("VIEW_RPC_ADVERTISE_HOST", view_rpc_bind_host)
     view_rpc_port = int(os.getenv("VIEW_RPC_PORT", "7001"))
 
     # --- RPC Skeleton (View-Pod) für CALLBACKS starten ---
-    rpc_skeleton = RpcSkeleton(host=view_rpc_host, port=view_rpc_port)
+    rpc_skeleton = RpcSkeleton(host=view_rpc_bind_host, port=view_rpc_port)
 
     # --- Controller Port (View -> Controller) via Factory ---
     controller = ControllerFactory.create_controller(
-        view_callback_host=view_rpc_host,   # so kann der Controller zurück-callbacken
+        view_callback_host=view_rpc_advertise_host,
         view_callback_port=view_rpc_port,
     )
 
@@ -48,7 +49,7 @@ def main() -> None:
     # --- Start: RPC Skeleton in Thread, HTTP Server blockiert im Main ---
     t = threading.Thread(target=rpc_skeleton.start, daemon=True)
     t.start()
-    log.info("View RPC Skeleton started on %s:%d", view_rpc_host, view_rpc_port)
+    log.info("View RPC Skeleton started on %s:%d", view_rpc_bind_host, view_rpc_port)
 
     # HTTP Server läuft i.d.R. blockierend
     log.info("View HTTP Server starting on %s:%d", http_host, http_port)

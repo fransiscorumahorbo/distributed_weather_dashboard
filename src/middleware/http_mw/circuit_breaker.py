@@ -70,6 +70,10 @@ class CircuitBreaker:
                 self._log.debug("[%s] CB[%s] try %d/%d", request_id, key, attempt + 1, self.cfg.max_retries)
                 resp = http_call()
 
+                if resp.status_code == 429:
+                    # rate limit -> NICHT retryen/backoffen, sofort durchreichen
+                    raise requests.HTTPError("HTTP 429", response=resp)
+
                 if resp.status_code >= 400:
                     raise requests.HTTPError(f"HTTP {resp.status_code}", response=resp)
 
@@ -77,13 +81,25 @@ class CircuitBreaker:
                 st.failures = 0
                 return resp
 
+
             except Exception as exc:
+
                 last_exc = exc
+
                 self._log.warning("[%s] CB[%s] error attempt %d: %s", request_id, key, attempt + 1, exc)
+
+                if isinstance(exc, requests.HTTPError) and getattr(exc, "response", None) is not None:
+
+                    if exc.response.status_code == 429:
+                        self._log.warning("[%s] CB[%s] rate-limited (429) -> no retry", request_id, key)
+
+                        raise
 
                 if attempt < self.cfg.max_retries - 1:
                     backoff = self.cfg.base_backoff_s * (2 ** attempt)
+
                     self._log.debug("[%s] CB[%s] backoff %.2fs", request_id, key, backoff)
+
                     time.sleep(backoff)
 
         # ---- nach max_retries => 1 failed-call für diese API ----

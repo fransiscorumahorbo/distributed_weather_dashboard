@@ -7,13 +7,14 @@ export MODE=rpc
 # View (HTTP + View-RPC callback)
 export HTTP_HOST=127.0.0.1
 export HTTP_PORT=5001
-export VIEW_RPC_HOST=127.0.0.1
+export VIEW_RPC_BIND_HOST=0.0.0.0
+export VIEW_RPC_ADVERTISE_HOST=127.0.0.1
 export VIEW_RPC_PORT=7001
 export VIEW_TIMEOUT_S=8.0
 
 # Controller (RPC)
-export CONTROLLER_HOST=127.0.0.1
-export CONTROLLER_PORT=7002
+export CONTROLLER_RPC_HOST=127.0.0.1
+export CONTROLLER_RPC_PORT=7002
 
 # Controller callback target (WDP + Aggregator callbacks land on Controller skeleton)
 export CONTROLLER_CALLBACK_HOST=127.0.0.1
@@ -32,7 +33,7 @@ export WDP3_HOST=127.0.0.1; export WDP3_PORT=7103
 export WDP_RPC_HOST=127.0.0.1
 
 # API keys for WDPs
-# export WEATHERAPI_KEY="your_key_here"
+export WEATHERAPI_KEY="ec00def640b94f0684f134727252312"
 
 mkdir -p .logs
 
@@ -46,7 +47,7 @@ trap cleanup EXIT
 echo "Starting Aggregator on ${AGG_RPC_HOST}:${AGG_RPC_PORT}"
 python -m src.application.aggregator.main > .logs/aggregator.log 2>&1 &
 
-echo "Starting Controller on ${CONTROLLER_HOST}:${CONTROLLER_PORT}"
+echo "Starting Controller on ${CONTROLLER_RPC_HOST}:${CONTROLLER_RPC_PORT}"
 python -m src.application.controller.main > .logs/controller.log 2>&1 &
 
 echo "Starting WDP#1 on ${WDP_RPC_HOST}:7101"
@@ -58,7 +59,7 @@ echo "Starting WDP#2 on ${WDP_RPC_HOST}:7102"
 echo "Starting WDP#3 on ${WDP_RPC_HOST}:7103"
 ( export WDP_RPC_PORT=7103; python -m src.application.wdp.main ) > .logs/wdp3.log 2>&1 &
 
-echo "Starting View on ${HTTP_HOST}:${HTTP_PORT} (view-rpc ${VIEW_RPC_HOST}:${VIEW_RPC_PORT})"
+echo "Starting View on ${HTTP_HOST}:${HTTP_PORT} (view-rpc bind ${VIEW_RPC_BIND_HOST}:${VIEW_RPC_PORT}, advertise ${VIEW_RPC_ADVERTISE_HOST}:${VIEW_RPC_PORT})"
 python -m src.application.view.main > .logs/view.log 2>&1 &
 
 echo ""
