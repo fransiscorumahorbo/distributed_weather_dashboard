@@ -131,7 +131,11 @@ class HttpClientStub:
 
         def http_call() -> requests.Response:
             self._log.debug("[%s] Open-Meteo GET %s", request_id, url)
-            return self._session.get(url, timeout=10)
+            return self._session.get(
+                url,
+                timeout=(5, 10),
+                headers={"User-Agent": "vsp-weather/1.0"},
+            )
 
         resp = self._cb.execute(request_id=request_id, key=provider.name, http_call=http_call)
         data = resp.json()

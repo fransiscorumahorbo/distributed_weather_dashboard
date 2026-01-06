@@ -30,8 +30,9 @@ def main() -> None:
     controller_rpc_port = _env_int("CONTROLLER_PORT", 7002)
     controller_rpc_method = os.getenv("CONTROLLER_RPC_METHOD", "get_aggregated_weather")
 
-    controller_callback_host = os.getenv("CONTROLLER_CALLBACK_HOST", "controller")
-    controller_callback_port = _env_int("CONTROLLER_CALLBACK_PORT", controller_rpc_port)
+    pod_ip = os.getenv("POD_IP")  # Downward API
+    controller_callback_host = pod_ip or os.getenv("CONTROLLER_CALLBACK_HOST", "127.0.0.1")
+    controller_callback_port = controller_rpc_port  # 7002
 
     controller_timeout_s = float(os.getenv("CONTROLLER_TIMEOUT_S", "4.5"))
     wdp_collect_timeout_s = float(os.getenv("WDP_COLLECT_TIMEOUT_S", "3.0"))

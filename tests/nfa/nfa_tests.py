@@ -5,7 +5,6 @@ import time
 import math
 from dataclasses import dataclass
 from typing import List, Tuple
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import pytest
 import requests
@@ -66,7 +65,7 @@ def _do_request(timeout_s: float) -> Tuple[bool, float, int]:
 
 
 # ------------------------------------------------------------
-# NFA-05: Cache-Hit-Rate >= 70% (TTL=60s) bei Wiederholungen
+# NFA-04: Cache-Hit-Rate >= 70% (TTL=60s) bei Wiederholungen
 # Log-basiert: zählt "CACHE HIT" / "CACHE MISS" in .logs/wdp*.log
 # ------------------------------------------------------------
 @dataclass
@@ -98,7 +97,7 @@ def _read_new_lines(cursor: _LogCursor) -> str:
         return ""
 
 
-def test_nfa_05_cache_hit_rate_at_least_70_percent() -> None:
+def test_nfa_04_cache_hit_rate_at_least_70_percent() -> None:
     _require_nfa()
 
     # Anzahl Requests für Cache-Profil

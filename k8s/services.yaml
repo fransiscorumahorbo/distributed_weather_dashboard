@@ -1,0 +1,64 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: view-http
+spec:
+  type: ClusterIP
+  selector:
+    app: view
+  ports:
+    - name: http
+      port: 80
+      targetPort: 5001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: view-rpc
+spec:
+  type: ClusterIP
+  selector:
+    app: view
+  ports:
+    - name: rpc
+      port: 7001
+      targetPort: 7001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: controller-rpc
+spec:
+  type: ClusterIP
+  selector:
+    app: controller
+  ports:
+    - name: rpc
+      port: 7002
+      targetPort: 7002
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aggregator-rpc
+spec:
+  type: ClusterIP
+  selector:
+    app: aggregator
+  ports:
+    - name: rpc
+      port: 7003
+      targetPort: 7003
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wdp
+spec:
+  type: ClusterIP
+  selector:
+    app: wdp
+  ports:
+    - name: rpc
+      port: 7100
+      targetPort: 7100

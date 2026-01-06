@@ -39,7 +39,7 @@ class FakeSession:
     def set_next_response(self, resp: requests.Response) -> None:
         self._next_response = resp
 
-    def get(self, url: str, timeout: float = 10):
+    def get(self, url, timeout=None, headers=None, **kwargs):
         self.last_url = url
         self.timeout = timeout
         if self._next_response is None:

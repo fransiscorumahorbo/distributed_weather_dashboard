@@ -18,8 +18,8 @@ class ControllerFactory:
             raise RuntimeError("MODE=local ist nur möglich, wenn Controller im selben Prozess verdrahtet wird.")
         else:
             # MODE=rpc: View redet immer über RPC zum Controller-Pod
-            controller_host = os.getenv("CONTROLLER_HOST", "controller")
-            controller_port = int(os.getenv("CONTROLLER_PORT", "7002"))
+            controller_host = os.getenv("CONTROLLER_RPC_HOST", "controller")
+            controller_port = int(os.getenv("CONTROLLER_RPC_PORT", "7002"))
 
             rpc_client = ClientStub(
                 default_timeout_s=float(os.getenv("RPC_TIMEOUT_S", "1.0")),
