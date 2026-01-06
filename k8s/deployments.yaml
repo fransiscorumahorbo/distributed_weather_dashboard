@@ -1,0 +1,165 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: view
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: view
+  template:
+    metadata:
+      labels:
+        app: view
+    spec:
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: view
+          image: git.haw-hamburg.de:5000/infwuc247/vsp:latest
+          env:
+
+            - name: VIEW_RPC_BIND_HOST
+              value: "0.0.0.0"
+
+            - name: VIEW_RPC_ADVERTISE_HOST
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+
+            - name: VIEW_RPC_PORT
+              value: "7001"
+
+            - name: SERVICE
+              value: "view"
+
+            - name: HTTP_HOST
+              value: "0.0.0.0"
+            - name: HTTP_PORT
+              value: "5001"
+
+            # View -> Controller
+            - name: CONTROLLER_RPC_HOST
+              value: "controller-rpc"
+            - name: CONTROLLER_RPC_PORT
+              value: "7002"
+          ports:
+            - containerPort: 5001
+            - containerPort: 7001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: controller
+  template:
+    metadata:
+      labels:
+        app: controller
+    spec:
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: controller
+          image: git.haw-hamburg.de:5000/infwuc247/vsp:latest
+          env:
+            - name: SERVICE
+              value: "controller"
+
+            # Controller bind
+            - name: CONTROLLER_RPC_HOST
+              value: "0.0.0.0"
+            - name: CONTROLLER_RPC_PORT
+              value: "7002"
+
+            - name: CONTROLLER_CALLBACK_HOST
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: CONTROLLER_CALLBACK_PORT
+              value: "7002"
+
+            # WDP Service
+            - name: WDP_HOST
+              value: "wdp"
+            - name: WDP_PORT
+              value: "7100"
+
+            # Aggregator Service
+            - name: AGG_HOST
+              value: "aggregator-rpc"
+            - name: AGG_PORT
+              value: "7003"
+          ports:
+            - containerPort: 7002
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aggregator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aggregator
+  template:
+    metadata:
+      labels:
+        app: aggregator
+    spec:
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: aggregator
+          image: git.haw-hamburg.de:5000/infwuc247/vsp:latest
+          env:
+            - name: SERVICE
+              value: "aggregator"
+            - name: AGG_RPC_HOST
+              value: "0.0.0.0"
+            - name: AGG_RPC_PORT
+              value: "7003"
+          ports:
+            - containerPort: 7003
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wdp
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: wdp
+  template:
+    metadata:
+      labels:
+        app: wdp
+    spec:
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: wdp
+          image: git.haw-hamburg.de:5000/infwuc247/vsp:latest
+          env:
+            - name: SERVICE
+              value: "wdp"
+            - name: WDP_RPC_HOST
+              value: "0.0.0.0"
+            - name: WDP_RPC_PORT
+              value: "7100"
+            - name: WDP_CACHE_TTL_S
+              value: "900"
+
+            # WeatherAPI-Key aus Secret
+            - name: WEATHERAPI_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: weatherapi-secret
+                  key: WEATHERAPI_KEY
+          ports:
+            - containerPort: 7100
