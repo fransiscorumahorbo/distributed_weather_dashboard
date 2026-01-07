@@ -1,0 +1,29 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dwd-ingress
+  namespace: wuc247
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+
+    # Zugriffsbeschränkung (Basic Auth)
+    nginx.ingress.kubernetes.io/auth-type: basic
+    nginx.ingress.kubernetes.io/auth-secret: dwd-basic-auth
+    nginx.ingress.kubernetes.io/auth-realm: "Authentication Required"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: dwd.informatik.haw-hamburg.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx
+                port:
+                  number: 80
+  tls:
+    - secretName: dwd-tls
+      hosts:
+        - dwd.informatik.haw-hamburg.de
