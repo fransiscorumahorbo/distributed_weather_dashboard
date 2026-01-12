@@ -33,7 +33,7 @@ export WDP3_HOST=127.0.0.1; export WDP3_PORT=7103
 export WDP_RPC_HOST=127.0.0.1
 
 # API keys for WDPs
-export WEATHERAPI_KEY="ec00def640b94f0684f134727252312"
+# export WEATHERAPI_KEY="YOUR KEY"
 
 mkdir -p .logs
 
