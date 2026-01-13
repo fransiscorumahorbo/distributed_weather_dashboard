@@ -182,13 +182,13 @@ class View(RequestHandlerCallback):
         with self._lock:
             p = self._pending.get(request_id)
 
-        if p is None:
-            log.warning("[request_id=%s] callback received but no pending slot (timed out?)", request_id)
-            return
+            if p is None:
+                log.warning("[request_id=%s] callback received but no pending slot (timed out?)", request_id)
+                return
 
-        p.result = result
-        p.error = error
-        p.event.set()
+            p.result = result
+            p.error = error
+            p.event.set()
 
     # -----------------------------------------------------------------
     # Geo Index
