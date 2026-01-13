@@ -120,14 +120,14 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                                | Architektonischer Ansatz         | Details                                                               |
-|-----------------------------------------------------|----------------------------------|-----------------------------------------------------------------------|
-| Asynchrone Kommunikation intern                     | Callback Pattern                 |                                                                       |
-| Minimierung der Antwortzeit (NFA-01)                | Asynchrone Kommunikation via RPC |                                                                       |
-| Kommunikation mit externen APIs (FA-02)             | Kommunikation via HTTP           | Synchron                                                              |
-| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP           | Synchron                                                              |
-| Nutzung von verschiedenen Kommunikationsprotokollen | Middleware für RPC & HTTP        | RPC für Kommunikation zwischen Knoten; HTTP für externe APIs & Nutzer |
-| Fehlertoleranz (NFA-03)                             | Retry mit Exponential Backoff    | Circuit Breaker Pattern                                               |
+| Ziel und Anforderung                                | Architektonischer Ansatz         | Details                                                                                                                                               |
+|-----------------------------------------------------|----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Asynchrone Kommunikation intern                     | Callback Pattern                 |                                                                                                                                                       |
+| Minimierung der Antwortzeit (NFA-01)                | Asynchrone Kommunikation via RPC | Direkte Antwort mit ACK/ERROR, später Callback; Cache für bereits gelesene Requests, damit doppelt gesendete Requests nicht doppelt ausgeführt werden |
+| Kommunikation mit externen APIs (FA-02)             | Kommunikation via HTTP           | Synchron                                                                                                                                              |
+| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP           | Synchron                                                                                                                                              |
+| Nutzung von verschiedenen Kommunikationsprotokollen | Middleware für RPC & HTTP        | RPC für Kommunikation zwischen Knoten; HTTP für externe APIs & Nutzer                                                                                 |
+| Fehlertoleranz (NFA-03)                             | Retry mit Exponential Backoff    | Circuit Breaker Pattern                                                                                                                               |
 
 ---
 
