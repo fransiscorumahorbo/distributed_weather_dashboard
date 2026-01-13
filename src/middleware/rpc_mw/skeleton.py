@@ -173,13 +173,14 @@ class Skeleton:
             # Fehlerbehandlung passiert in der Application.
             log.exception("[%s] method=%s crashed: %s", msg.correlation_id, msg.method, exc)
 
-    def _recv_line(self, conn: socket.socket) -> str:
-        buf = bytearray()
-        while True:
-            ch = conn.recv(1)
-            if not ch:
-                break
-            if ch == b"\n":
-                break
-            buf.extend(ch)
-        return buf.decode("utf-8", errors="replace")
+    def _recv_line(self, conn: socket.socket, max_bytes: int = 1024 * 1024) -> str:
+        f = conn.makefile("rb")
+        line = f.readline(max_bytes + 1)
+
+        if not line:
+            return ""
+
+        if len(line) > max_bytes and not line.endswith(b"\n"):
+            raise ValueError(f"RPC line too long (>{max_bytes} bytes)")
+
+        return line.decode("utf-8", errors="replace").rstrip("\n")
