@@ -9,8 +9,8 @@ log = logging.getLogger("TimezoneService")
 
 class TimezoneService:
     """
-    Tries to derive timezone name from lat/lon via timezonefinder if installed.
-    Falls back to UTC.
+    Versucht, den Namen der Zeitzone anhand von lat/lon mithilfe von timezonefinder zu ermitteln, falls dieses installiert ist.
+    Falls nicht, wird UTC verwendet.
     """
 
     def __init__(self) -> None:

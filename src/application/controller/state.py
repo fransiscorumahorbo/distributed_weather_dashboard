@@ -17,5 +17,5 @@ class RequestState:
     aggregation_started: bool = False
     responded: bool = False
 
-    # so we can cancel the overall timeout timer on success
+    # so das wir den Übergreifenden Timeout Timer bei Erfolg stoppen können
     timeout_timer: Optional[threading.Timer] = None

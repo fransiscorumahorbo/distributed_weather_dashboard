@@ -14,7 +14,7 @@ from src.middleware.http_mw.circuit_breaker import (
 
 
 # -----------------------------
-# Helpers
+# Hilfsmethoden
 # -----------------------------
 
 def make_response(payload: dict, status_code: int = 200) -> requests.Response:

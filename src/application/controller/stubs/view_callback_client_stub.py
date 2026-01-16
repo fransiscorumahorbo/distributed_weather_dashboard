@@ -14,8 +14,8 @@ log = logging.getLogger("ViewCallbackRpcClientStub")
 
 class ViewCallbackRpcClientStub(RequestHandlerCallback):
     """
-    Controller -> View CALLBACK sender.
-    Uses the CallbackSpec from the original View request.
+    Controller -> sieht CALLBACK Sender.
+    nutzt CallbackSpec vom eigentlichen View request.
     """
 
     def __init__(self, rpc_client: ClientStub, cb: CallbackSpec) -> None:

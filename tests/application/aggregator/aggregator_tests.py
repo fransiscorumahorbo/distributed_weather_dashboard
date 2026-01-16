@@ -36,7 +36,7 @@ class CaptureCallback(AggregatorCallback):
 
 
 # -----------------------------
-# Helpers
+# Hilfsmethoden
 # -----------------------------
 
 def hours_0_to_23() -> List[str]:

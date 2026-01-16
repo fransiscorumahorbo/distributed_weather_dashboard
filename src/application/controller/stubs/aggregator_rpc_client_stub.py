@@ -15,7 +15,7 @@ log = logging.getLogger("AggregatorRpcClientStub")
 class AggregatorRpcClientStub(IAggregator):
     """
     Controller -> Aggregator REQUEST stub (implements IAggregator).
-    Callback object ignored; CallbackSpec points back to Controller.
+    Callback object ignoriert; CallbackSpec zeigt zurück auf Controller.
     """
 
     def __init__(
