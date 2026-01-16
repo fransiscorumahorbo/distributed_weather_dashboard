@@ -198,15 +198,6 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ## 6. Laufzeitsicht
 
-### Aktivitätsdiagramme
-
-#### View
-![Aktivitätsdiagramm View](diagrams/application/runtime/activity_view.png)
-
-#### Model
-![Aktivitätsdiagramm Fetcher](diagrams/application/runtime/activity_model1.png) <br>
-![Aktivitätsdiagramm Aggregator](diagrams/application/runtime/activity_model2.png)
-
 ### Sequenzdiagramme
 
 #### View
@@ -230,7 +221,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ---
 
-7## 8. Querschnittliche Konzepte
+## 8. Querschnittliche Konzepte
 
 ### 8.1 MVC-Architektur
 
@@ -249,7 +240,7 @@ Die Anwendung folgt einem **Model-View-Controller-Architekturmuster (MVC)**, um 
 
 - **Controller**  
   Der Controller vermittelt zwischen View und Model.  
-  Der **RequestHandler** nimmt Anfragen der View entgegen, validiert/parst Eingaben (in Zusammenarbeit mit der View bzw. RPC-Skeleton), reichert sie um notwendige Kontextinformationen (z. B. Zeitzone und lokales Datum) an und koordiniert die Aufrufe an die Model-Komponenten. 
+  Der **RequestHandler** nimmt Anfragen der View entgegen, validiert/parst Eingaben, reichert sie um notwendige Kontextinformationen (z. B. Zeitzone und lokales Datum) an und koordiniert die Aufrufe an die Model-Komponenten. 
   Der Controller enthält keine Logik zur Datenbeschaffung oder Aggregation.
 
 Durch diese Trennung werden eine klare Verantwortlichkeitszuordnung, eine reduzierte Kopplung sowie eine bessere Test- und Erweiterbarkeit der Anwendung erreicht.
@@ -294,25 +285,7 @@ Dieses Vorgehen unterstützt insbesondere die Trennung und spätere Verteilung e
 
 ---
 
-### 8.4 Callback-Konzept zur asynchronen Kommunikation
-
-Die Kommunikation zwischen den Tiers erfolgt asynchron über ein Callback-Pattern. Dabei gibt es in der Implementierung zwei Ausprägungen:
-
-**(1) In-Process / innerhalb eines Tiers (direkte Objekte):**
-- Der Aufrufer übergibt ein Callback-Objekt (Interface-Implementierung) direkt an die aufgerufene Komponente.
-- Beispiel: RequestHandler → WDPFacade (interner Callback), WDPFacade → RequestHandler (gesammeltes Ergebnis).
-
-**(2) Inter-Tier / über RPC (CallbackSpec):**
-- Callback-Objekte selbst werden nicht über das Netzwerk transportiert.
-- Stattdessen wird ein **CallbackSpec(host, port, method)** serialisiert mitgesendet.
-- Der Empfänger konstruiert daraus einen passenden RPC-Client-Stub und führt den Callback später als RPC-Invoke auf `host:port/method` aus.
-- Beispiel: View → Controller (CallbackSpec zur View), Controller → WDP/Aggregator (CallbackSpec zurück zum Controller).
-
-Damit bleibt die fachliche Schnittstelle callback-basiert, während der Transport in verteilten Setups über CallbackSpec abgebildet wird.
-
----
-
-### 8.5 Caching- und Zustandskonzept (Trade-off)
+### 8.4 Caching- und Zustandskonzept (Trade-off)
 
 Der WeatherDataProvider nutzt ein **lokales, pod-internes Cache-Konzept**, um wiederholte Anfragen an externe Wetter-APIs zu reduzieren.
 
@@ -329,7 +302,7 @@ Diese Entscheidung stellt einen bewussten Trade-off zwischen **Architektureinfac
 
 ---
 
-### 8.6 Timeout- und Partial-Result-Konzept (Implementierungsstand)
+### 8.5 Timeout- und Partial-Result-Konzept (Implementierungsstand)
 
 Zur Sicherstellung von Responsiveness und Resilienz sind in der aktuellen Implementierung mehrere Timeouts/Schichten vorhanden:
 
@@ -341,7 +314,7 @@ Der Aggregator ist darauf ausgelegt, `None`-Inputs zu akzeptieren und ein konsis
 
 ---
 
-### 8.7 Wechsel von synchroner zu asynchroner Verarbeitung in der View
+### 8.6 Wechsel von synchroner zu asynchroner Verarbeitung in der View
 
 Die View liefert nach außen weiterhin eine „synchrone“ HTTP-Antwort (ein Request → eine HTML-Response), nutzt intern aber einen asynchronen RPC-Callback-Flow: 
 - Beim Aufruf startet die View einen void-RPC-Request an den Controller und übergibt eine CallbackSpec (Host/Port/Method) für die Rückmeldung (asynchron). 
@@ -414,16 +387,17 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 
 ## 12. Glossar
 
-| Begriff                 | Bedeutung                                            |
-|-------------------------|------------------------------------------------------|
-| **RPC**                 | Remote Procedure Calls zwischen Services             |
-| **REST-API**            | Schnittstelle zur Abfrage von Wetterdaten            |
-| **Handler**             | Zentrale Koordinationskomponente des Systems         |
-| **Aggregator**          | Service zur Ergebnisaggregation                      |
-| **WeatherDataProvider** | Service zum Abruf externer Wetterdaten               |
-| **ICC**                 | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
-| **ARC42**               | Standardisierte Architektur-Dokumentationsvorlage    |
-| **FA**                  | Funktionale Anforderung                              |
-| **NFA**                 | Nicht-funktionale Anforderung                        |
-| **P95**                 | 95 %-Quantil (Performance-Metrik)                    |
-| **TTL**                 | Time To Live (Cache-Gültigkeitsdauer)                |
+| Begriff        | Bedeutung                                            |
+|----------------|------------------------------------------------------|
+| **RPC**        | Remote Procedure Calls zwischen Services             |
+| **REST-API**   | Schnittstelle zur Abfrage von Wetterdaten            |
+| **Controller** | Zentrale Koordinationskomponente des Systems         |
+| **Aggregator** | Service zur Ergebnisaggregation                      |
+| **WDP**        | Service zum Abruf externer Wetterdaten               |
+| **ICC**        | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
+| **ARC42**      | Standardisierte Architektur-Dokumentationsvorlage    |
+| **FA**         | Funktionale Anforderung                              |
+| **NFA**        | Nicht-funktionale Anforderung                        |
+| **P95**        | 95 %-Quantil (Performance-Metrik)                    |
+| **TTL**        | Time To Live (Cache-Gültigkeitsdauer)                |
+
