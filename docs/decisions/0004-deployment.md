@@ -4,13 +4,14 @@ Datum: 2025-10-24
 
 ## Kontext
 
-Das System besteht aus mehreren unabhängigen Services (Handler + Aggregator + z.B. 3 Fetcher).
+Das System besteht aus mehreren unabhängigen Services.
 Diese müssen verteilt lauffähig, skalierbar und reproduzierbar deploybar sein.
 
 ## Entscheidung
-- Alle Services werden containerisiert (Docker).
-- Deployment erfolgt auf der Informatik Compute Cloud (ICC) über Kubernetes.
-- Lokale Entwicklung & Tests laufen via Docker Compose.
+- Alle Services werden über ein Docker-Image containerisiert.
+- Deployment erfolgt auf der Informatik Compute Cloud (ICC) über Kubernetes (vorgegeben).
+- Kubernetes kann das Load Balancing der WDP-Instanzen übernehmen.
+- Aus Einfachheit wird jeder Pod den gesamten Code enthalten, es läuft aber nur der jeweilige Service.
 
 ## Begründung
 - Containerisierung gewährleistet reproduzierbare Laufzeitumgebungen.
@@ -23,4 +24,4 @@ Diese müssen verteilt lauffähig, skalierbar und reproduzierbar deploybar sein.
 
 ## Konsequenzen
 - Es müssen Dockerfiles und Kubernetes-YAMLs gepflegt werden.
-- Kenntnisse in Kubernetes-Deployment, Pods, Services und Load Balancing erforderlich (muss sich angeeignet werden).
+- Kenntnisse in Kubernetes-Deployment, Pods, Services und Load Balancing erforderlich.

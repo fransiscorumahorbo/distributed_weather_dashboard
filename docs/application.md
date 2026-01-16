@@ -329,7 +329,7 @@ Die wichtigsten Architekturentscheidungen werden im Ordner
 | ADR-0002 | Wahl einer MVC Architektur                                   | [ADR-0002](./decisions/0002-architecture-style.md) |
 | ADR-0004 | Containerisierung & Deployment (Kubernetes auf ICC)          | [ADR-0004](./decisions/0004-deployment.md)         |
 | ADR-0005 | Fehlerbehandlung & Resilienz (Retry, Circuit Breaker, Cache) | [ADR-0005](./decisions/0005-error-handling.md)     |
-| ADR-0006 | CI/CD Pipeline und Qualitätssicherung                        | [ADR-0006](./decisions/0006-ci-cd.md)              |
+| ADR-0006 | CI/CD Pipeline und Qualitätssicherung                        | [ADR-0006](decisions/0006-ci.md)              |
 
 ---
 
