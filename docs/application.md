@@ -75,7 +75,7 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases_application.md/) zu fin
 
 ### 2.2 Organisatorische Randbedingungen
 
-- Teamgröße: 2 Teilnehmer  
+- Teamgröße: 4 Teilnehmer  
 - Dauer: 1 Semester  
 - Abgabeformat: funktionaler Prototyp + wissenschaftliche Dokumentation  
 - Präsentationen: alle 3 Wochen  
@@ -136,16 +136,15 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                          | Architektonischer Ansatz                                               | Details                                                                    |
-|-----------------------------------------------|------------------------------------------------------------------------|----------------------------------------------------------------------------|
-| Web-App mit GUI                               | MVC als Architekturmuster                                              | GUI (View), Handler (Controller), WeatherDataProvider & Aggregator (Model) |
-| Datenbeschaffung von mehreren Wetterquellen   | WeatherDataProvider mit Proxy                                          |                                                                            |
-| GUI-Anzeige des lokalen Tagesverlaufs (FA-02) | Nutzung von timezonefinder (Python-Bib) für lokale Zeitzone            |                                                                            |
-| Asynchrone Kommunikation                      | Callback Pattern                                                       |                                                                            |
-| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                            |                                                                            |
-| Erhöhung der Resilienz (NFA-03)               | Circuit Breaker Pattern                                                |                                                                            |
-| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der WeatherDataProvider-Services via Kubernetes |                                                                            |
-| Entkopplung der Komponenten                   | Factories und Callback                                                 |                                                                            |
+| Ziel und Anforderung                          | Architektonischer Ansatz                                               | Details                                                                            |
+|-----------------------------------------------|------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| Web-App mit GUI                               | MVC als Architekturmuster                                              | GUI (View), Request-Handler (Controller), WeatherDataProvider & Aggregator (Model) |
+| Datenbeschaffung von mehreren Wetterquellen   | WeatherDataProvider mit Proxy                                          |                                                                                    |
+| Asynchrone Kommunikation                      | Callback Pattern                                                       |                                                                                    |
+| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                            |                                                                                    |
+| Erhöhung der Resilienz (NFA-03)               | Timeouts, Cache und Partial Results                                    |                                                                                    |
+| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der WeatherDataProvider-Services via Kubernetes |                                                                                    |
+| Entkopplung der Komponenten                   | Factories und Callback Pattern                                         |                                                                                    |
 ---
 
 ### 4.2 Supporting Patterns
@@ -154,6 +153,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 | **Caching Pattern (TTL Cache)** | Reduziert API-Last, erhöht Antwortzeiten, erfüllt NFA-05 (≥70 % Cache-Hit-Rate).                            |
 | **Callback Pattern**            | Asynchrone Kommunikation zwischen Komponenten                                                               |
 | **Facade Pattern**              | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den WeatherDataProvider-Komponenten |
+| **Factory Pattern**             | Kapselt die Erstellung und Konfiguration der Komponenten hinter Interfaces                                  |
 
 ---
 
@@ -188,13 +188,13 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Level 1:
 
-| Baustein           | Beschreibung                                                                                                                                                                                                                                                       |
-|--------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **RequestHandler** | Nimmt Anfragen der GUI entgegen, bereitet sie mit weiteren Informationen auf (Timezone, Lat, Lon); Ruft über WDPFacade die Roh-Daten ab und lässt Daten von Aggregator aggregieren; Bietet eine Callback-Schnittstelle für den Aggregator und für die Fassade an   |
-| **WDPFacade**      | Vereinfachte Schnittstelle für den RequestHandler zur Kommunikation mit den WDP; Verteilt Anfragen asynchron an die verschiedenen WDP-Instanzen und erhält die Ergebnisse über eine Callback-Schnittstelle                                                         |
-| **WDPHandler**     | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                                                                          |
-| **Cache**          | Speichert temporär Wetterdaten pro WDP-Pod zur Reduzierung der API-Last.                                                                                                                                                                                           |
-| **WDPProxy**       | Vermittelnde Instanz zwischen WDP und Middleware.                                                                                                                                                                                                                  |
+| Baustein           | Beschreibung                                                                                                                                                                                                                                   |
+|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **RequestHandler** | Nimmt Anfragen der GUI entgegen, reichert sie um Kontextinformationen an (Zeitzone, lokales Datum) und orchestriert den Ablauf: Start über WDPFacade, danach Aggregator-Aufruf; Bietet Callback-Schnittstellen für Aggregator und WDPFacade an |
+| **WDPFacade**      | Vereinfachte Schnittstelle für den RequestHandler: startet asynchron 3 Provider-Fetches (api_id 1..3) über den WDP-Port, puffert die Antworten (inkl. Collect-Timeout) und liefert gesammelt per Callback an den RequestHandler zurück         |
+| **WDPHandler**     | Dient als Eintrittspunkt für Anfragen vom RequestHandler.                                                                                                                                                                                      |
+| **Cache**          | Speichert temporär Wetterdaten pro WDP-Pod zur Reduzierung der API-Last.                                                                                                                                                                       |
+| **WDPProxy**       | Vermittelnde Instanz zwischen WDP und Middleware.                                                                                                                                                                                              |
 
 ## 6. Laufzeitsicht
 
@@ -230,7 +230,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ---
 
-## 8. Querschnittliche Konzepte
+7## 8. Querschnittliche Konzepte
 
 ### 8.1 MVC-Architektur
 
@@ -243,11 +243,13 @@ Die Anwendung folgt einem **Model-View-Controller-Architekturmuster (MVC)**, um 
 
 - **View**  
   Die View stellt eine webbasierte Benutzeroberfläche bereit, über die Nutzer Städte auswählen und aggregierte Wetterdaten anzeigen lassen können.  
-  Sie ist ausschließlich für Darstellung, Benutzerinteraktion und Formatierung der Ergebnisse verantwortlich und enthält keine fachliche Logik.
+  Sie übernimmt Darstellung und Benutzerinteraktion, enthält aber auch technische Logik wie:
+  - City/Country → Geokoordinaten (lat/lon) via lokalem Geo-Index (worldcities.csv)
+  - asynchroner RPC-Aufruf an den Controller und internes Warten auf Callback/Timeout (Pending-State), bevor die HTML-Response gerendert wird.
 
 - **Controller**  
   Der Controller vermittelt zwischen View und Model.  
-  Der **RequestHandler** nimmt Anfragen der View entgegen, validiert die Eingaben, reichert sie um notwendige Kontextinformationen (z. B. Zeitzone, Geokoordinaten) an und koordiniert die Aufrufe an die Model-Komponenten.  
+  Der **RequestHandler** nimmt Anfragen der View entgegen, validiert/parst Eingaben (in Zusammenarbeit mit der View bzw. RPC-Skeleton), reichert sie um notwendige Kontextinformationen (z. B. Zeitzone und lokales Datum) an und koordiniert die Aufrufe an die Model-Komponenten. 
   Der Controller enthält keine Logik zur Datenbeschaffung oder Aggregation.
 
 Durch diese Trennung werden eine klare Verantwortlichkeitszuordnung, eine reduzierte Kopplung sowie eine bessere Test- und Erweiterbarkeit der Anwendung erreicht.
@@ -294,11 +296,19 @@ Dieses Vorgehen unterstützt insbesondere die Trennung und spätere Verteilung e
 
 ### 8.4 Callback-Konzept zur asynchronen Kommunikation
 
-Die Kommunikation zwischen den Tiers erfolgt asynchron über **Callback-Objekte**, die explizit im Methodenaufruf übergeben werden.
+Die Kommunikation zwischen den Tiers erfolgt asynchron über ein Callback-Pattern. Dabei gibt es in der Implementierung zwei Ausprägungen:
 
-- Der aufrufende Tier stellt ein Callback-Objekt bereit, das eine fachliche Rückrufmethode definiert.
-- Dieses Callback wird als Parameter an die aufgerufene Methode übergeben.
-- Nach Abschluss der Verarbeitung ruft die aufgerufene Komponente die Callback-Methode auf und liefert das Ergebnis zurück.
+**(1) In-Process / innerhalb eines Tiers (direkte Objekte):**
+- Der Aufrufer übergibt ein Callback-Objekt (Interface-Implementierung) direkt an die aufgerufene Komponente.
+- Beispiel: RequestHandler → WDPFacade (interner Callback), WDPFacade → RequestHandler (gesammeltes Ergebnis).
+
+**(2) Inter-Tier / über RPC (CallbackSpec):**
+- Callback-Objekte selbst werden nicht über das Netzwerk transportiert.
+- Stattdessen wird ein **CallbackSpec(host, port, method)** serialisiert mitgesendet.
+- Der Empfänger konstruiert daraus einen passenden RPC-Client-Stub und führt den Callback später als RPC-Invoke auf `host:port/method` aus.
+- Beispiel: View → Controller (CallbackSpec zur View), Controller → WDP/Aggregator (CallbackSpec zurück zum Controller).
+
+Damit bleibt die fachliche Schnittstelle callback-basiert, während der Transport in verteilten Setups über CallbackSpec abgebildet wird.
 
 ---
 
@@ -316,6 +326,29 @@ Daraus ergeben sich folgende Konsequenzen:
 - Cache-Hits sind nicht garantiert, sondern opportunistisch.
 
 Diese Entscheidung stellt einen bewussten Trade-off zwischen **Architektureinfachheit** und **Cache-Effizienz** dar und ist für den gegebenen Anwendungsfall akzeptabel, da wir auch nur einen TTL = 60s haben.
+
+---
+
+### 8.6 Timeout- und Partial-Result-Konzept (Implementierungsstand)
+
+Zur Sicherstellung von Responsiveness und Resilienz sind in der aktuellen Implementierung mehrere Timeouts/Schichten vorhanden:
+
+- **View-Wartezeit (HTTP-Antwort begrenzen):** Die View wartet intern nur bis `VIEW_TIMEOUT_S` auf den Controller-Callback und rendert sonst eine Timeout-Fehlerseite.
+- **Controller Overall-Timeout:** Der RequestHandler beantwortet jede Anfrage spätestens nach `CONTROLLER_TIMEOUT_S` (Antwort per View-Callback mit `error="timeout"`).
+- **WDPFacade Collect-Timeout:** Die WDPFacade wartet nur bis `WDP_COLLECT_TIMEOUT_S` auf alle drei Provider-Ergebnisse und liefert ansonsten ein *partial* Set an den RequestHandler (dto1/dto2/dto3 können `None` sein).
+
+Der Aggregator ist darauf ausgelegt, `None`-Inputs zu akzeptieren und ein konsistentes Ergebnis (inkl. Partial-Markierung im DTO) zu erzeugen.
+
+---
+
+### 8.7 Wechsel von synchroner zu asynchroner Verarbeitung in der View
+
+Die View liefert nach außen weiterhin eine „synchrone“ HTTP-Antwort (ein Request → eine HTML-Response), nutzt intern aber einen asynchronen RPC-Callback-Flow: 
+- Beim Aufruf startet die View einen void-RPC-Request an den Controller und übergibt eine CallbackSpec (Host/Port/Method) für die Rückmeldung (asynchron). 
+- Gleichzeitig legt sie einen Pending-State pro request_id an und wartet mit Event.wait(timeout) auf den Callback. 
+- Sobald der Controller on_aggregated_weather_ready aufruft, wird der Pending-State gefüllt, das Event gesetzt und anschließend das Ergebnis geliefert (synchron). 
+- Timeouts sorgen dafür, dass der HTTP-Request auch bei Verzögerungen in den nachgelagerten Tiers definiert beendet wird.
+
 ---
 
 ## 9. Architekturentscheidungen
