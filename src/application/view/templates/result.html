@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Results</title>
+
+  <link rel="stylesheet" href="/static/style.css">
+
+  <script defer src="/static/result.js"></script>
+</head>
+<body>
+  <h1>Weather for {{ data.city }}, {{ data.country }}</h1>
+  <p>Date (local): {{ data.local_date }}</p>
+
+  <!-- Toggle Switch -->
+  <div class="toggle-container">
+    <span>24-hour</span>
+    <label class="switch">
+      <input type="checkbox" id="timeToggle" onchange="toggleTimeFormat()">
+      <span class="slider"></span>
+    </label>
+    <span>12-hour (AM/PM)</span>
+  </div>
+
+  <table id="weatherTable">
+    <thead>
+      <tr>
+        <th>Local Time</th>
+        {% for hour in data.time %}
+          <th class="hour-cell" data-hour="{{ loop.index0 }}">{{ hour }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Temperature (°C)</td>
+        {% for t in data.temperature %}<td>{{ t }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Humidity (%)</td>
+        {% for h in data.humidity %}<td>{{ h }}</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Precipitation (mm)</td>
+        {% for p in data.precipitation %}<td>{{ p }}</td>{% endfor %}
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="meta">
+    <p><b>Sources:</b> {{ data.sources | join(', ') }}</p>
+    <p><b>Partial Result:</b> {{ data.partial }}</p>
+  </div>
+
+  <a href="/">← Back to Home</a>
+</body>
+</html>

@@ -1,6 +1,4 @@
-flask
-grpcio
-grpcio-tools
+timezonefinder
+Flask
 requests
-pytest
-flake8
+jinja2

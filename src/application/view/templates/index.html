@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Distributed Weather Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/script.js"></script>
+</head>
+<body>
+  <h1>Distributed Weather Dashboard</h1>
+
+  <form id="searchForm" onsubmit="return false;">
+    <input type="text" id="cityInput" placeholder="Enter city..." oninput="searchCities()">
+    <input type="hidden" id="countryInput">
+    <div id="suggestions"></div>
+    <button id="searchButton" onclick="submitForm()">Get Weather</button>
+  </form>
+</body>
+</html>
