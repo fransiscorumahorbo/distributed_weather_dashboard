@@ -199,7 +199,7 @@ class HttpServerStub:
             return Response(html_resp.html, status=html_resp.status_code, mimetype="text/html")
 
     # ---------------------------------------------------------
-    # Helpers
+    # HHilfsmethoden
     # ---------------------------------------------------------
 
     def _new_request_id(self) -> str:

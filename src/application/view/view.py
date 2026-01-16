@@ -79,7 +79,7 @@ class View(RequestHandlerCallback):
         self._build_geo_index_on_start()
 
     # -----------------------------------------------------------------
-    # Called by HttpServerStub
+    # Aufgerufen von HttpServerStub
     # -----------------------------------------------------------------
 
     def getIndexBundle(self) -> AssetBundle:
@@ -237,7 +237,7 @@ class View(RequestHandlerCallback):
         return value
 
     # -----------------------------------------------------------------
-    # Helpers
+    # Helfer
     # -----------------------------------------------------------------
 
     def _render_bytes(self, template_name: str, ctx: Dict[str, Any]) -> bytes:

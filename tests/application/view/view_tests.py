@@ -9,7 +9,7 @@ import pytest
 
 
 # -----------------------------------------
-# Helpers: build minimal AggregatedDTO safely
+# Hilfsmethoden: bauen sicher einen minimal AggregatedDTO
 # -----------------------------------------
 
 def _default_for_type(tp: Any) -> Any:

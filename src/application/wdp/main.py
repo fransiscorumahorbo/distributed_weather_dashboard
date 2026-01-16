@@ -41,7 +41,7 @@ def main() -> None:
     cache_ttl_s = _env_int("WDP_CACHE_TTL_S", 60)
 
     # -----------------------------------------------------------------
-    # Build Application objects
+    # Application object bauen
     # -----------------------------------------------------------------
     cache = InMemoryTTLCache(ttl_seconds=cache_ttl_s)
 
@@ -50,11 +50,11 @@ def main() -> None:
     # HTTP middleware piece used by the proxy (WDP calls external APIs via HTTP MW)
     http_client_stub = WdpHttpProxyStub(http_client)
 
-    # WDP core logic
+    # WDP core logik
     wdp = WDPHandler(cache=cache, proxy=http_client_stub)
 
     # -----------------------------------------------------------------
-    # RPC Middleware objects (inside WDP pod)
+    # RPC Middleware objects (Im WDP pod)
     # -----------------------------------------------------------------
     rpc_skeleton = Skeleton(host=rpc_host, port=rpc_port)
     rpc_client = ClientStub(
@@ -75,7 +75,7 @@ def main() -> None:
     wdp_rpc_skel_stub.register()
 
     # -----------------------------------------------------------------
-    # Start Skeleton (blocking) in main thread
+    # Skeleton im Main Thread starten
     # -----------------------------------------------------------------
     log.info("WDP RPC Skeleton starting on %s:%d", rpc_host, rpc_port)
     rpc_skeleton.start()

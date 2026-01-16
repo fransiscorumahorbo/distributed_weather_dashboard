@@ -16,7 +16,7 @@ from src.middleware.rpc_mw.rpc_protocol import RpcMessage, CallbackSpec
 
 
 # -----------------------
-# Helpers
+# HHilfsmethoden
 # -----------------------
 
 def free_port() -> int:

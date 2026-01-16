@@ -25,7 +25,7 @@ from src.contracts.interfaces import WDPCallback
 
 
 # ---------------------------------------------------------------------
-# Test helpers / fakes
+# Test Helfer / fakes
 # ---------------------------------------------------------------------
 
 def make_24_times(date: str = "2025-12-29") -> List[str]:
@@ -256,7 +256,7 @@ def test_wdphandler_proxy_exception_calls_callback_with_error_and_none_result():
 
 
 # ---------------------------------------------------------------------
-# Run file directly
+# Datei durchführen
 # ---------------------------------------------------------------------
 
 if __name__ == "__main__":

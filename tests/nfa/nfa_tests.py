@@ -22,7 +22,7 @@ def _require_nfa() -> None:
 
 
 # ------------------------------------------------------------
-# Helpers
+# Hilfsmethoden
 # ------------------------------------------------------------
 def p95(values: List[float]) -> float:
     if not values:

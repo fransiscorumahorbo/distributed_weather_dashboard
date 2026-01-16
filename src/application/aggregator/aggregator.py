@@ -110,7 +110,7 @@ class Aggregator(IAggregator):
         )
 
     # -------------------------
-    # Helpers
+    # Hilfsmethoden
     # -------------------------
 
     @staticmethod

@@ -76,7 +76,7 @@ class RequestHandler(IRequestHandler, AggregatorCallback, IWDPFacadeCallback):
             deadline_at=deadline_at,
         )
 
-        # overall timeout timer
+        # übergreifender timeout timer
         t = threading.Timer(self._controller_timeout_s, self._on_overall_timeout, args=(request_id,))
         t.daemon = True
         state.timeout_timer = t
@@ -133,12 +133,12 @@ class RequestHandler(IRequestHandler, AggregatorCallback, IWDPFacadeCallback):
         )
         self._respond_once(request_id=request_id, result=result, error=error)
 
-    # internal: overall timeout
+    # intern: overall timeout
     def _on_overall_timeout(self, request_id: str) -> None:
         log.info("[%s] RequestHandler overall timeout", request_id)
         self._respond_once(request_id=request_id, result=None, error="timeout")
 
-    # internal: single-response guard + cleanup
+    # intern: single-response guard + cleanup
     def _respond_once(
         self,
         *,

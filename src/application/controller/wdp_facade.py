@@ -60,7 +60,7 @@ class WDPFacade(IWDPFacade, WDPCallback):
 
         for api_id in (1, 2, 3):
             try:
-                # callback=self -> WDP callbacks land in WDPFacade.on_weather_ready
+                # callback=self -> WDP callbacks landen im WDPFacade.on_weather_ready
                 self._wdp.get_weather(request=request, request_id=request_id, api_id=api_id, callback=self)
             except Exception:
                 log.exception("[%s] WDP invoke failed api_id=%d", request_id, api_id)
@@ -88,7 +88,7 @@ class WDPFacade(IWDPFacade, WDPCallback):
             if not got_all:
                 return
 
-            # complete
+            # Erfolgreich gesammelt -> cancel timeout timer
             buf.completed = True
             if buf.timer:
                 buf.timer.cancel()

@@ -16,7 +16,7 @@ from src.contracts.dto import (
 )
 
 # ============================================================
-# Helper: Dummy View Callback
+# Hilfsmethode: Dummy View Callback
 # ============================================================
 
 # Simuliert die View,

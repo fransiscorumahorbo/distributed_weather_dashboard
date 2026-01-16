@@ -5,17 +5,17 @@ function toggleTimeFormat() {
   cells.forEach(cell => {
     const hour = parseInt(cell.dataset.hour);
     if (toggle.checked) {
-      // 12-hour format
+      // Zeitformat: 12-Stunden-Darstellung.
       const suffix = hour >= 12 ? "PM" : "AM";
       const displayHour = ((hour + 11) % 12 + 1);
       cell.textContent = `${displayHour} ${suffix}`;
     } else {
-      // 24-hour format
+      // Zeitformat: 24-Stunden-Darstellung.
       cell.textContent = `${hour}:00`;
     }
   });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // initial data-hour is already set in HTML
+  //Die anfängliche Stundenangabe ist bereits im HTML gesetzt.
 });
