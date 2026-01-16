@@ -134,7 +134,7 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ### 4.3 Technologieentscheidungen
 - **Sprache:** Python 3.12
 - **Deployment:** Docker + Kubernetes (ICC)
-- **CI/CD:** GitLab CI mit pytest 
+- **CI:** GitLab CI mit pytest 
 - **Kommunikation:** RPC und HTTP
 
 ---
@@ -296,7 +296,7 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 | **NFA-01** | **Antwortzeit (Performance)**           | 95 %-Quantil der Antwortzeit (P95) ≤ 2,0 Sekunden Verarbeitung (von Eingang des HTTP-Request bis vor Absendung des HTTP-Responses) unter moderater Last (10 gleichzeitige Nutzer). |
 | **NFA-02** | **Durchsatz (Throughput)**              | Mindestens 50 Anfragen pro Minute können stabil beantwortet werden, ohne Fehlermeldungen.                                                                                          |
 | **NFA-03** | **Fehlertoleranz (Resilienz)**          | Bei Ausfall der externen Wetter-API: maximal 3 Wiederholversuche mit exponentiellem Backoff; Circuit Breaker öffnet danach für 60 Sekunden.                                        |
-| **NFA-04** | **Cache-Effizienz**                     | Der Fetcher-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                                                        |
+| **NFA-04** | **Cache-Effizienz**                     | Der WDP-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                                                            |
 
 ---
 
@@ -336,7 +336,7 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 | **REST-API**   | Schnittstelle zur Abfrage von Wetterdaten            |
 | **Controller** | Zentrale Koordinationskomponente des Systems         |
 | **Aggregator** | Service zur Ergebnisaggregation                      |
-| **Fetcher**    | Service zum Abruf externer Wetterdaten               |
+| **WDP**        | Service zum Abruf externer Wetterdaten               |
 | **ICC**        | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
 | **ARC42**      | Standardisierte Architektur-Dokumentationsvorlage    |
 | **FA**         | Funktionale Anforderung                              |
