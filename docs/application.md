@@ -136,15 +136,17 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                          | Architektonischer Ansatz                                               | Details                                                                            |
-|-----------------------------------------------|------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| Web-App mit GUI                               | MVC als Architekturmuster                                              | GUI (View), Request-Handler (Controller), WeatherDataProvider & Aggregator (Model) |
-| Datenbeschaffung von mehreren Wetterquellen   | WeatherDataProvider mit Proxy                                          |                                                                                    |
-| Asynchrone Kommunikation                      | Callback Pattern                                                       |                                                                                    |
-| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                            |                                                                                    |
-| Erhöhung der Resilienz (NFA-03)               | Timeouts, Cache und Partial Results                                    |                                                                                    |
-| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der WeatherDataProvider-Services via Kubernetes |                                                                                    |
-| Entkopplung der Komponenten                   | Factories und Callback Pattern                                         |                                                                                    |
+| Ziel und Anforderung                        | Architektonischer Ansatz                                               | Details                                                                                                                                                                     |
+|---------------------------------------------|------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Web-App mit GUI                             | MVC als Architekturmuster                                              | GUI (View), Request-Handler (Controller), WeatherDataProvider & Aggregator (Model)                                                                                          |
+| Datenbeschaffung von mehreren Wetterquellen | WeatherDataProvider mit Proxy                                          |                                                                                                                                                                             |
+| Asynchrone Kommunikation                    | Callback Pattern                                                       |                                                                                                                                                                             |
+| Reduzierung der API-Last (FA-05, NFA-05)    | Caching Pattern (TTL Cache)                                            |                                                                                                                                                                             |
+| Erhöhung der Resilienz (NFA-03)             | Timeouts, Cache und Partial Results                                    |                                                                                                                                                                             |
+| Skalierbarkeit (NFA-04)                     | Horizontale Skalierung der WeatherDataProvider-Services via Kubernetes |                                                                                                                                                                             |
+| Entkopplung der Komponenten                 | Factories und Callback Pattern                                         |                                                                                                                                                                             |
+| Tier-übergreifende Interfaces/DTOs          | Shared Contracts                                                       | Gemeinsame Interfaces und DTOs liegen im Modul src/contracts und werden von allen Komponenten als Shared Contracts genutzt, um konsistente Datenstrukturen sicherzustellen. |
+
 ---
 
 ### 4.2 Supporting Patterns
