@@ -65,7 +65,7 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases_middleware.md/) zu find
 
 ### 2.2 Organisatorische Randbedingungen
 
-- Teamgröße: 2 Teilnehmer  
+- Teamgröße: 2 Teilnehmer (zum Ende 4 Teilnehmer)
 - Dauer: 1 Semester  
 - Abgabeformat: funktionaler Prototyp + wissenschaftliche Dokumentation  
 - Präsentationen: alle 3 Wochen  
@@ -86,16 +86,14 @@ Alle Use Cases sind unter [`/docs/usecases.md`](usecases_middleware.md/) zu find
 
 ### 3.2 Technischer Kontext
 
-![Technischer Kontext](./diagrams/technical_context_middleware.png)
+![Technischer Kontext](diagrams/middleware/technical_context_middleware.png)
 
-| Nachbar / Umgebung           | Typ                       | Beschreibung                                                                                                               |
-|------------------------------|---------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| Computer (Knoten)            | Docker-Container          | Knoten der Applikation                                                                                                     | 
-| Middleware                   | Kommunikationsschicht     | Für die Kommunikation im verteilten System zuständig; trennt Applikation und Betriebssystem                                | 
-| Local OS                     | Betriebssystem            | Lokales Betriebssystem eines Knotens                                                                                       | 
-| Python-Interpreter Version 3 | Laufzeitumgebung          | Interpreter, in dem die Application inkl. Middleware ausgeführt wird und der die Python-Standardbibliothek bereitstellt.   | 
-| Docker-Container             | Ausführungsumgebung       | Infrastruktur, in der der Python-Interpreter und die Application inkl. Middleware laufen.                                  | 
-| Kubernetes                   | Container-Orchestrierung  | Verwaltung und Orchestrierung der Docker-Container in der HAW ICC.                                                         |
+| Nachbar / Umgebung      | Typ                     | Beschreibung                                                                                               |
+|-------------------------|-------------------------|------------------------------------------------------------------------------------------------------------|
+| DWD-Application         | Fachanwendung           | Nutzt die Middleware per RPC, um Wetterdaten anzufordern und Ergebnisse für die Weboberfläche zu erhalten. |
+| Nginx Proxy             | Reverse Proxy / Gateway | Nimmt eingehende HTTP-Anfragen entgegen und leitet sie geschützt an die DWD-Middleware weiter.             |
+| External – Weather APIs | Externes IT-System      | Stellt über HTTPS die externen Wetterdaten bereit, die von der Middleware abgerufen werden.                |
+| Docker-Container        | Ausführungsumgebung     | Containerisierte Infrastruktur, in der die DWD-Middleware ausgeführt wird.                                 |
 
 ### 3.3 Systemgrenzen
 
@@ -122,23 +120,23 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                                | Architektonischer Ansatz         | Details                                                               |
-|-----------------------------------------------------|----------------------------------|-----------------------------------------------------------------------|
-| Asynchrone Kommunikation                            | Callback Pattern                 |                                                                       |
-| Minimierung der Antwortzeit (NFA-01)                | Asynchrone Kommunikation via RPC |                                                                       |
-| Kommunikation mit externen APIs (FA-02)             | Kommunikation via HTTP           | Synchron                                                              |
-| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP           | Synchron                                                              |
-| Nutzung von verschiedenen Kommunikationsprotokollen | Zwei Middlewares, RPC & HTTP     | RPC für Kommunikation zwischen Knoten; HTTP für externe APIs & Nutzer |
-| Fehlertoleranz (NFA-03)                             | Retry mit Exponential Backoff    | Circuit Breaker Pattern                                               |
+| Ziel und Anforderung                                | Architektonischer Ansatz         | Details                                                                                                                                               |
+|-----------------------------------------------------|----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Asynchrone Kommunikation intern                     | Callback Pattern                 |                                                                                                                                                       |
+| Minimierung der Antwortzeit (NFA-01)                | Asynchrone Kommunikation via RPC | Direkte Antwort mit ACK/ERROR, später Callback; Cache für bereits gelesene Requests, damit doppelt gesendete Requests nicht doppelt ausgeführt werden |
+| Kommunikation mit externen APIs (FA-02)             | Kommunikation via HTTP           | Synchron                                                                                                                                              |
+| Kommunikation mit dem Nutzer (FA-03)                | Kommunikation via HTTP           | Synchron                                                                                                                                              |
+| Nutzung von verschiedenen Kommunikationsprotokollen | Middleware für RPC & HTTP        | RPC für Kommunikation zwischen Knoten; HTTP für externe APIs & Nutzer                                                                                 |
+| Fehlertoleranz (NFA-03)                             | Retry mit Exponential Backoff    | Circuit Breaker Pattern                                                                                                                               |
 
 ---
 
 ### 4.3 Technologieentscheidungen
 - **Sprache:** Python 3.12
 - **Deployment:** Docker + Kubernetes (ICC)
-- **CI/CD:** GitLab CI mit pytest und flake8
+- **CI:** GitLab CI mit pytest 
 - **Kommunikation:** RPC und HTTP
-- 
+
 ---
 
 ### 4.4 Organisationsstrategien
@@ -164,20 +162,14 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Level 2:
 
-| Baustein               | Beschreibung                                                                                                                                                 |
-|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **ClientStub**         | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt |
-| **Skeleton**           | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt    |
-| **RpcMessage**         | Datenstruktur zur Repräsentation eines Funktionsaufrufs in der RPC Middleware.                                                                               |
-| **External_API_HTTP**  | Teil der HTTP Middleware, der die Kommunikation mit externen Wetter-APIs übernimmt.                                                                          |
-| **External_User_HTTP** | Teil der HTTP Middleware, der die Kommunikation mit dem Nutzer über HTTP übernimmt.                                                                          |
-
-#### Level 3:
-| Baustein                | Beschreibung                                                                                                                                                                                                      |
-|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **APIClientStub**       | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Erstellt die URL und ruft den CircuitBreaker auf.                                                                                                  |
-| **CircuitBreaker**      | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                         |
-| **UserServerStub**      | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. |
+| Baustein           | Beschreibung                                                                                                                                                                                                                                                                          |
+|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **RPCClientStub**  | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt                                                                                                                          |
+| **RPCSkeleton**    | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt, ein ACK zurücksendet und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt                                                                                                       |
+| **RpcProtocol**    | Datenstrukturen zur Repräsentation der RPC-Kommunikation inkl. Callback-Infos, Message, Ack und Errors.                                                                                                                                                                               |
+| **HTTPClientStub** | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Enthält eine Liste von APIs und erstellt aus Funktionsaufrufen einen HTTP-Request und wandelt die Response in ein einheitliches Datenobjekt um.                                                                        |                                                                                                  |
+| **CircuitBreaker** | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                                                                                             |
+| **HTTPServerStub** | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. Cacht beim Start die Dateien aus der View für schnellere Responses. |
 
 ### Sequenzdiagramme
 
@@ -195,13 +187,15 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ## 7. Verteilungssicht
 
+![Verteilungssicht](diagrams/application/deployment/verteilungssicht.png)
+
 ---
 
 ## 8. Querschnittliche Konzepte
 
 ## 8.1 RPC-Kommunikationsarchitektur
 
-Die Middleware implementiert ein **eigenes, leichtgewichtiges RPC-Modell**, da eine vollständige gRPC-Integration für das Projekt nicht notwendig ist und unnötige Komplexität erzeugen würde.
+Die Middleware implementiert ein **eigenes, leichtgewichtiges RPC-Modell**
 
 **Zentrale Eigenschaften der RPC-Middleware:**
 
@@ -232,7 +226,7 @@ Die Middleware enthält daher einen **Circuit Breaker**, der Fehlerszenarien kon
 | Maximal erlaubte Fehler | 3                                     |
 | Retry-Zeitpunkte        | exponentielles Backoff (2^n Sekunden) |
 | Circuit Open Duration   | 60 Sekunden                           |
-| Rückgabe im Fehlerfall  | null                                  |
+| Rückgabe im Fehlerfall  | None                                  |
 
 ---
 
@@ -240,7 +234,7 @@ Die Middleware enthält daher einen **Circuit Breaker**, der Fehlerszenarien kon
 
 ### 8.3.1 Reverse Proxy für Nutzeranfragen
 
-Zwischen Benutzer und Middleware befindet sich ein **Reverse Proxy**.
+Zwischen Benutzer und Middleware befindet sich ein Nginx **Reverse Proxy**.
 
 **Aufgaben:**
 
@@ -261,18 +255,42 @@ Systemweite Mechanismen:
 
 ---
 
+## 8.5 Sticky Routing
+
+Für die Kommunikation zwischen den Knoten wird **Sticky Routing** verwendet. 
+Dadurch wird sichergestellt, dass bei Callback-basierten RPC-Aufrufen die Antwort immer an den ursprünglichen Aufrufer zurückgesendet wird.
+
+---
+
+## 8.4 Callback-Konzept zur asynchronen Kommunikation
+
+Die Kommunikation zwischen den Tiers erfolgt asynchron über ein Callback-Pattern. Dabei gibt es in der Implementierung zwei Ausprägungen:
+
+**(1) In-Process / innerhalb eines Tiers (direkte Objekte):**
+- Der Aufrufer übergibt ein Callback-Objekt (Interface-Implementierung) direkt an die aufgerufene Komponente.
+- Beispiel: RequestHandler → WDPFacade (interner Callback), WDPFacade → RequestHandler (gesammeltes Ergebnis).
+
+**(2) Inter-Tier / über RPC (CallbackSpec):**
+- Callback-Objekte selbst werden nicht über das Netzwerk transportiert.
+- Stattdessen wird ein **CallbackSpec(host, port, method)** serialisiert mitgesendet.
+- Der Empfänger konstruiert daraus einen passenden RPC-Client-Stub und führt den Callback später als RPC-Invoke auf `host:port/method` aus.
+- Beispiel: View → Controller (CallbackSpec zur View), Controller → WDP/Aggregator (CallbackSpec zurück zum Controller).
+
+Damit bleibt die fachliche Schnittstelle callback-basiert, während der Transport in verteilten Setups über CallbackSpec abgebildet wird.
+---
+
 ## 9. Architekturentscheidungen
 
 Die wichtigsten Architekturentscheidungen werden im Ordner  
 [`/docs/decisions`](./decisions/) dokumentiert.
 
-| ID       | Entscheidung                                                 | Link                                               |
-|----------|--------------------------------------------------------------|----------------------------------------------------|
-| ADR-0001 | Wahl der Sprache (Python)                                    | [ADR-0001](./decisions/0001-use-python.md)         |
-| ADR-0003 | Kommunikationsprotokolle (RPC intern, REST extern)           | [ADR-0003](./decisions/0003-communication-prot.md) |
-| ADR-0004 | Containerisierung & Deployment (Kubernetes auf ICC)          | [ADR-0004](./decisions/0004-deployment.md)         |
-| ADR-0005 | Fehlerbehandlung & Resilienz (Retry, Circuit Breaker, Cache) | [ADR-0005](./decisions/0005-error-handling.md)     |
-| ADR-0006 | CI/CD Pipeline und Qualitätssicherung                        | [ADR-0006](./decisions/0006-ci-cd.md)              |
+| ID       | Entscheidung                                                 | Link                                                 |
+|----------|--------------------------------------------------------------|------------------------------------------------------|
+| ADR-0001 | Wahl der Sprache (Python)                                    | [ADR-0001](./decisions/0001-use-python.md)           |
+| ADR-0003 | Kommunikationsprotokolle (RPC intern, REST extern)           | [ADR-0003](./decisions/0003-communication-prot.md)   |
+| ADR-0004 | Containerisierung & Deployment (Kubernetes auf ICC)          | [ADR-0004](./decisions/0004-deployment.md)           |
+| ADR-0005 | Fehlerbehandlung & Resilienz (Retry, Circuit Breaker, Cache) | [ADR-0005](./decisions/0005-error-handling.md)       |
+| ADR-0006 | CI  Pipeline und Qualitätssicherung                          | [ADR-0006](decisions/0006-ci.md)                     |
 
 ---
 
@@ -286,8 +304,7 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 | **NFA-01** | **Antwortzeit (Performance)**           | 95 %-Quantil der Antwortzeit (P95) ≤ 2,0 Sekunden Verarbeitung (von Eingang des HTTP-Request bis vor Absendung des HTTP-Responses) unter moderater Last (10 gleichzeitige Nutzer). |
 | **NFA-02** | **Durchsatz (Throughput)**              | Mindestens 50 Anfragen pro Minute können stabil beantwortet werden, ohne Fehlermeldungen.                                                                                          |
 | **NFA-03** | **Fehlertoleranz (Resilienz)**          | Bei Ausfall der externen Wetter-API: maximal 3 Wiederholversuche mit exponentiellem Backoff; Circuit Breaker öffnet danach für 60 Sekunden.                                        |
-| **NFA-04** | **Skalierbarkeit (Horizontal Scaling)** | Verdopplung der Fetcher-Instanzen (1 -> 2 -> 4) reduziert die durchschnittliche Verarbeitungszeit um mindestens 20 %.                                                              |
-| **NFA-05** | **Cache-Effizienz**                     | Der Fetcher-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                                                        |
+| **NFA-04** | **Cache-Effizienz**                     | Der WDP-Cache (TTL = 60 s) erreicht bei wiederholten Abfragen derselben Stadt eine Trefferquote ≥ 70 %.                                                                            |
 
 ---
 
@@ -295,27 +312,26 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 
 | Kategorie                        | Zugehörige NFAs                                                    | Risiko bei Nichterfüllung                                                                       | Priorität       |
 |----------------------------------|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|-----------------|
-| **Leistung / Performance**       | NFA-01 (Antwortzeit), NFA-02 (Durchsatz), NFA-05 (Cache-Effizienz) | System reagiert zu langsam oder überlastet; Nutzer verlieren Vertrauen oder brechen Nutzung ab. | Hoch            |
+| **Leistung / Performance**       | NFA-01 (Antwortzeit), NFA-02 (Durchsatz), NFA-04 (Cache-Effizienz) | System reagiert zu langsam oder überlastet; Nutzer verlieren Vertrauen oder brechen Nutzung ab. | Hoch            |
 | **Zuverlässigkeit / Stabilität** | NFA-03 (Fehlertoleranz)                                            | System ist häufig nicht erreichbar oder bricht bei externen Fehlern zusammen.                   | Sehr hoch       |
-| **Skalierbarkeit / Effizienz**   | NFA-04 (Skalierbarkeit)                                            | Steigende Last kann nicht bewältigt werden; Ressourcen werden ineffizient genutzt.              | Hoch            |
 
 ---
 
 ## 11. Risiken und technische Schulden
 
-# Fachliche Risiken
+### Fachliche Risiken
 
-| **Risiko**                                                               | **Beschreibung**                                                                                                                            |
-|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| **Abhängigkeit von externen Wetter-APIs**                                | Rate-Limits, Ausfälle oder API-Änderungen können Funktionen beeinträchtigen oder Ergebnisse verhindern.                                     |
+| **Risiko**                                                                    | **Beschreibung**                                                                                                                                                                                                       |
+|-------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Abhängigkeit von externen Wetter-APIs**                                     | Rate-Limits, Ausfälle oder API-Änderungen können Funktionen beeinträchtigen oder Ergebnisse verhindern. Vor allem OpenMeteo hat über die ICC meist schon seine Request-Limits erreicht und wird nicht mit ausgewertet. |
+| **Bright Sky liefert unvollständige Daten für Länder außerhalb Deutschlands** | Fehlende oder ungenaue Wetterdaten können die Qualität der angezeigten Informationen mindern.                                                                                                                          |
 
 
-# Technische Risiken
+### Technische Risiken
 
 | **Risiko**                                           | **Beschreibung**                                                                                                   |
 |------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
 | **Eigene RPC-Middleware anstelle gRPC**              | Selbstentwickelte Kommunikation erhöht das Risiko von Fehlern in Retry-Logik, Timeouts, Marshalling.               |
-| **Komplexität der Callback-basierten Asynchronität** | Gefahr von verlorenen Nachrichten und schwer reproduzierbaren Fehlern.                                             |
 | **Falsch konfigurierte Circuit-Breaker**             | Zu früh offen --> viele Partial Results; zu spät offen --> Überlastung oder Rate-Limit-Verletzungen externer APIs. |
 
 ---
@@ -326,9 +342,9 @@ Jede Anforderung ist prüfbar, mit Testkriterien versehen und auf den Endpunkt `
 |----------------|------------------------------------------------------|
 | **RPC**        | Remote Procedure Calls zwischen Services             |
 | **REST-API**   | Schnittstelle zur Abfrage von Wetterdaten            |
-| **Handler**    | Zentrale Koordinationskomponente des Systems         |
+| **Controller** | Zentrale Koordinationskomponente des Systems         |
 | **Aggregator** | Service zur Ergebnisaggregation                      |
-| **Fetcher**    | Service zum Abruf externer Wetterdaten               |
+| **WDP**        | Service zum Abruf externer Wetterdaten               |
 | **ICC**        | Informatik Compute Cloud (HAW) - Ausführungsumgebung |
 | **ARC42**      | Standardisierte Architektur-Dokumentationsvorlage    |
 | **FA**         | Funktionale Anforderung                              |
