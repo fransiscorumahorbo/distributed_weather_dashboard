@@ -211,7 +211,8 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ![Sequenzdiagramm Controller](diagrams/application/runtime/runtime_controller_aggregator.png)
 
 #### WDP
-![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_wdp.png) 
+![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_wdp_cache_hit.png)
+![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_wdp_cache_miss.png)
 
 #### Aggregator
 ![Sequenzdiagramm Model Aggregator](diagrams/application/runtime/runtime_aggregator.png)
