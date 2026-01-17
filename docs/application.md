@@ -136,15 +136,17 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 ### 4.1 Architekturprinzipien
 
-| Ziel und Anforderung                          | Architektonischer Ansatz                                               | Details                                                                            |
-|-----------------------------------------------|------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| Web-App mit GUI                               | MVC als Architekturmuster                                              | GUI (View), Request-Handler (Controller), WeatherDataProvider & Aggregator (Model) |
-| Datenbeschaffung von mehreren Wetterquellen   | WeatherDataProvider mit Proxy                                          |                                                                                    |
-| Asynchrone Kommunikation                      | Callback Pattern                                                       |                                                                                    |
-| Reduzierung der API-Last (FA-05, NFA-05)      | Caching Pattern (TTL Cache)                                            |                                                                                    |
-| Erhöhung der Resilienz (NFA-03)               | Timeouts, Cache und Partial Results                                    |                                                                                    |
-| Skalierbarkeit (NFA-04)                       | Horizontale Skalierung der WeatherDataProvider-Services via Kubernetes |                                                                                    |
-| Entkopplung der Komponenten                   | Factories und Callback Pattern                                         |                                                                                    |
+| Ziel und Anforderung                        | Architektonischer Ansatz                                               | Details                                                                                                                                                                     |
+|---------------------------------------------|------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Web-App mit GUI                             | MVC als Architekturmuster                                              | GUI (View), Request-Handler (Controller), WeatherDataProvider & Aggregator (Model)                                                                                          |
+| Datenbeschaffung von mehreren Wetterquellen | WeatherDataProvider mit Proxy                                          |                                                                                                                                                                             |
+| Asynchrone Kommunikation                    | Callback Pattern                                                       |                                                                                                                                                                             |
+| Reduzierung der API-Last (FA-05, NFA-05)    | Caching Pattern (TTL Cache)                                            |                                                                                                                                                                             |
+| Erhöhung der Resilienz (NFA-03)             | Timeouts, Cache und Partial Results                                    |                                                                                                                                                                             |
+| Skalierbarkeit (NFA-04)                     | Horizontale Skalierung der WeatherDataProvider-Services via Kubernetes |                                                                                                                                                                             |
+| Entkopplung der Komponenten                 | Factories und Callback Pattern                                         |                                                                                                                                                                             |
+| Tier-übergreifende Interfaces/DTOs          | Shared Contracts                                                       | Gemeinsame Interfaces und DTOs liegen im Modul src/contracts und werden von allen Komponenten als Shared Contracts genutzt, um konsistente Datenstrukturen sicherzustellen. |
+
 ---
 
 ### 4.2 Supporting Patterns
@@ -201,16 +203,19 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 ### Sequenzdiagramme
 
 #### View
-![Sequenzdiagramm View](diagrams/application/runtime/runtime_view.png)
+![Sequenzdiagramm View](diagrams/application/runtime/runtime_view_success.png)
+![Sequenzdiagramm View](diagrams/application/runtime/runtime_view_fail.png)
 
 #### Controller
-![Sequenzdiagramm Controller](diagrams/application/runtime/runtime_controller.png)
+![Sequenzdiagramm Controller](diagrams/application/runtime/runtime_controller_wdp.png)
+![Sequenzdiagramm Controller](diagrams/application/runtime/runtime_controller_aggregator.png)
 
-#### Model
-![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_model1.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 1](diagrams/application/runtime/runtime_model1_case1.png) <br>
-![Sequenzdiagramm Model Fetcher intern Case 3](diagrams/application/runtime/runtime_model1_case2.png) <br>
-![Sequenzdiagramm Model Aggregator](diagrams/application/runtime/runtime_model2.png)
+#### WDP
+![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_wdp_cache_hit.png)
+![Sequenzdiagramm Model Fetcher extern](diagrams/application/runtime/runtime_wdp_cache_miss.png)
+
+#### Aggregator
+![Sequenzdiagramm Model Aggregator](diagrams/application/runtime/runtime_aggregator.png)
 
 
 ---
