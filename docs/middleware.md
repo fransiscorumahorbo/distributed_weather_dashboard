@@ -262,13 +262,21 @@ Dadurch wird sichergestellt, dass bei Callback-basierten RPC-Aufrufen die Antwor
 
 ---
 
-## 8.6 Callback-Client-Application-Stubs
+## 8.4 Callback-Konzept zur asynchronen Kommunikation
 
-Die asynchrone Kommunikation intern zwischen den Knoten erfolgt wie folgt:
-- Knoten sendet Funktionsaufruf mit Callback-Info über seinen Client Stub an das Skeleton des Zielknotens.
-- Zielknoten sendet ACK zurück und erstellt einen Callback-Client-Stub.
-- Nach der Verarbeitung ruft Zielknoten den Callback-Client-Stub auf, der die Antwort an den ursprünglichen Aufrufer sendet.
+Die Kommunikation zwischen den Tiers erfolgt asynchron über ein Callback-Pattern. Dabei gibt es in der Implementierung zwei Ausprägungen:
 
+**(1) In-Process / innerhalb eines Tiers (direkte Objekte):**
+- Der Aufrufer übergibt ein Callback-Objekt (Interface-Implementierung) direkt an die aufgerufene Komponente.
+- Beispiel: RequestHandler → WDPFacade (interner Callback), WDPFacade → RequestHandler (gesammeltes Ergebnis).
+
+**(2) Inter-Tier / über RPC (CallbackSpec):**
+- Callback-Objekte selbst werden nicht über das Netzwerk transportiert.
+- Stattdessen wird ein **CallbackSpec(host, port, method)** serialisiert mitgesendet.
+- Der Empfänger konstruiert daraus einen passenden RPC-Client-Stub und führt den Callback später als RPC-Invoke auf `host:port/method` aus.
+- Beispiel: View → Controller (CallbackSpec zur View), Controller → WDP/Aggregator (CallbackSpec zurück zum Controller).
+
+Damit bleibt die fachliche Schnittstelle callback-basiert, während der Transport in verteilten Setups über CallbackSpec abgebildet wird.
 ---
 
 ## 9. Architekturentscheidungen
