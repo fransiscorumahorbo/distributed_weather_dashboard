@@ -169,7 +169,7 @@ class View(RequestHandlerCallback):
         return HtmlResponse(status_code=200, html=html)
 
     # -----------------------------------------------------------------
-    # Callback API (IViewCallback)
+    # Callback API (RequestHandlerCallback)
     # -----------------------------------------------------------------
 
     def on_aggregated_weather_ready(

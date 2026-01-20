@@ -13,18 +13,18 @@ from src.contracts.interfaces import (
     AggregatorCallback,
 )
 
-from src.application.controller.internal_interfaces import IWDPFacade, IWDPFacadeCallback
+from src.application.controller.internal_interfaces import IWDPFacade, WDPFacadeCallback
 from src.application.controller.state import RequestState
 from src.application.controller.timezone_service import TimezoneService
 
 log = logging.getLogger("RequestHandler")
 
 
-class RequestHandler(IRequestHandler, AggregatorCallback, IWDPFacadeCallback):
+class RequestHandler(IRequestHandler, AggregatorCallback, WDPFacadeCallback):
     """
-    - View -> Controller: IController.get_aggregated_weather (async)
-    - WDPFacade -> RequestHandler: IWDPFacadeCallback.on_wdp_results_ready
-    - Aggregator -> RequestHandler: IAggregatorCallback.on_aggregated_result
+    - View -> Controller: IRequestHandler.get_aggregated_weather (async)
+    - WDPFacade -> RequestHandler: WDPFacadeCallback.on_wdp_results_ready
+    - Aggregator -> RequestHandler: AggregatorCallback.on_aggregated_result
     """
 
     def __init__(

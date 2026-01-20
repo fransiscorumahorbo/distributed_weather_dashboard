@@ -6,7 +6,7 @@ from typing import Optional
 from src.contracts.dto import WeatherRequestDTO, WeatherDataDTO
 
 
-class IWDPFacadeCallback(ABC):
+class WDPFacadeCallback(ABC):
     """
     Controller-intern:
     WDPFacade -> RequestHandler
@@ -36,6 +36,6 @@ class IWDPFacade(ABC):
         *,
         request_id: str,
         request: WeatherRequestDTO,
-        callback: IWDPFacadeCallback,
+        callback: WDPFacadeCallback,
     ) -> None:
         raise NotImplementedError
