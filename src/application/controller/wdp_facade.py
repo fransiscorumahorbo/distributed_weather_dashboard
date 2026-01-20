@@ -8,7 +8,7 @@ from typing import Dict, Optional
 from src.contracts.dto import WeatherRequestDTO, WeatherDataDTO
 from src.contracts.interfaces import IWDP, WDPCallback
 
-from src.application.controller.internal_interfaces import IWDPFacade, IWDPFacadeCallback
+from src.application.controller.internal_interfaces import IWDPFacade, WDPFacadeCallback
 
 log = logging.getLogger("WDPFacade")
 
@@ -16,7 +16,7 @@ log = logging.getLogger("WDPFacade")
 @dataclass
 class _BufferState:
     request_id: str
-    callback: IWDPFacadeCallback
+    callback: WDPFacadeCallback
     results: Dict[int, Optional[WeatherDataDTO]] = field(default_factory=dict)
     errors: Dict[int, Optional[str]] = field(default_factory=dict)
     completed: bool = False
@@ -27,7 +27,7 @@ class WDPFacade(IWDPFacade, WDPCallback):
     """
     WDPFacade:
     - Fan-out: startet 3x IWDP.get_weather (api_id 1..3)
-    - Callback-Ziel für WDP: implements IWDPCallback.on_weather_ready
+    - Callback-Ziel für WDP: implements WDPCallback.on_weather_ready
     - Sammelt Ergebnisse in Buffer pro request_id
     - Bei allen 3 Ergebnissen ODER collect-timeout: 1x Callback an RequestHandler
     """
@@ -45,7 +45,7 @@ class WDPFacade(IWDPFacade, WDPCallback):
         *,
         request_id: str,
         request: WeatherRequestDTO,
-        callback: IWDPFacadeCallback,
+        callback: WDPFacadeCallback,
     ) -> None:
         buf = _BufferState(request_id=request_id, callback=callback)
 

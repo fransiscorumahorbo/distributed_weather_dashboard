@@ -5,16 +5,12 @@ from src.contracts.interfaces import IRequestHandler
 from src.middleware.rpc_mw.client_stub import ClientStub
 from src.application.view.stubs.view_rpc_client_stub import ViewRpcClientStub
 
-# optional für local-mode
-# from src.application.controller.controller import Controller
-
 class ControllerFactory:
     @staticmethod
     def create_controller(view_callback_host: str, view_callback_port: int) -> IRequestHandler:
         mode = os.getenv("MODE", "rpc").lower()
 
         if mode == "local":
-            # evtl. später hinzufügen
             raise RuntimeError("MODE=local ist nur möglich, wenn Controller im selben Prozess verdrahtet wird.")
         else:
             # MODE=rpc: View redet immer über RPC zum Controller-Pod
