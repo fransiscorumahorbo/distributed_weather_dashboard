@@ -38,7 +38,7 @@ class IRequestHandler(ABC):
 
     WICHTIG: void/asynchron:
     - Die View ruft an
-    - Der Controller liefert später per IViewCallback zurück
+    - Der Controller liefert später per RequestHandlerCallback zurück
     """
 
     @abstractmethod
@@ -89,7 +89,7 @@ class WDPCallback(ABC):
 class IWDP(ABC):
     """
     Port Richtung WeatherDataProvider (WDP).
-    Wichtig: asynchron/void -> Ergebnis kommt später über IWDPCallback.
+    Wichtig: asynchron/void -> Ergebnis kommt später über WDPCallback.
     """
 
     @abstractmethod
