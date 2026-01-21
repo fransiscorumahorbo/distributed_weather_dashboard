@@ -162,14 +162,14 @@ Die Strategien wurden aus den funktionalen Anforderungen (Kap. 1), den Qualität
 
 #### Level 2:
 
-| Baustein           | Beschreibung                                                                                                                                                                                                                                                                          |
-|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **RPCClientStub**  | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt                                                                                                                          |
-| **RPCSkeleton**    | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt, ein ACK zurücksendet und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt                                                                                                       |
-| **RpcProtocol**    | Datenstrukturen zur Repräsentation der RPC-Kommunikation inkl. Callback-Infos, Message, Ack und Errors.                                                                                                                                                                               |
-| **HTTPClientStub** | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Enthält eine Liste von APIs und erstellt aus Funktionsaufrufen einen HTTP-Request und wandelt die Response in ein einheitliches Datenobjekt um.                                                                        |                                                                                                  |
-| **CircuitBreaker** | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                                                                                             |
-| **HTTPServerStub** | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält den Endpunkt `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. Cacht beim Start die Dateien aus der View für schnellere Responses. |
+| Baustein           | Beschreibung                                                                                                                                                                                                                                                                                                          |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **RPCClientStub**  | Teil der RPC Middleware, der Funktionsaufrufe marshallt, sie als RpcMessage verpackt und an entfernte Knoten weiterleitet. Wird von ApplicationStubs genutzt                                                                                                                                                          |
+| **RPCSkeleton**    | Teil der RPC Middleware, der RpcMessages entgegennimmt, sie unmarshallt, ein ACK zurücksendet und an die Funktion der Zielkomponente aufruft. Wird von ApplicationStubs genutzt                                                                                                                                       |
+| **RpcProtocol**    | Datenstrukturen zur Repräsentation der RPC-Kommunikation inkl. Callback-Infos, Message, Ack und Errors.                                                                                                                                                                                                               |
+| **HTTPClientStub** | Eingangs-Stubs für die Kommunikation mit externen Wetter-APIs. Enthält eine Liste von APIs und erstellt aus Funktionsaufrufen einen HTTP-Request und wandelt die Response in ein einheitliches Datenobjekt um.                                                                                                        |                                                                                                  |
+| **CircuitBreaker** | Implementierung des Circuit Breaker Patterns zur Erhöhung der Resilienz bei API-Aufrufen.                                                                                                                                                                                                                             |
+| **HTTPServerStub** | Eingangs-Stub für die Kommunikation mit dem Nutzer über HTTP. Enthält alle Endpunkte, unter anderem `/` für die Homepage und `/weather`. Erstellt eine RequestID und wandelt den HTTP Request in einen Methodenaufruf der View um. Lazy cachet beim ersten Request die Dateien aus der View für schnellere Responses. |
 
 ### Sequenzdiagramme
 
@@ -216,16 +216,15 @@ Die Middleware enthält daher einen **Circuit Breaker**, der Fehlerszenarien kon
 **Funktionsweise:**
 
 - **Closed** --> API-Aufrufe werden zugelassen.  
-- **Open** --> API ist als ausgefallen markiert, alle Aufrufe werden sofort abgeblockt.  
-- **Half-Open** --> Testaufruf entscheidet über State-Recovery.
+- **Open** --> API ist als ausgefallen markiert, alle Aufrufe werden sofort abgeblockt.hal
 
 **Konfigurierter Ablauf für unser System:**
 
 | Parameter               | Wert                                  |
 |-------------------------|---------------------------------------|
-| Maximal erlaubte Fehler | 3                                     |
+| Maximal erlaubte Fehler | 5                                     |
 | Retry-Zeitpunkte        | exponentielles Backoff (2^n Sekunden) |
-| Circuit Open Duration   | 60 Sekunden                           |
+| Circuit Open Duration   | 60 Sekunden  / 900 Sekunden           |
 | Rückgabe im Fehlerfall  | None                                  |
 
 ---
